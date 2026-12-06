@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1322">
+<title>飞行棋</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%231a56db'><path d='M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z'/></svg>">
+<link rel="stylesheet" href="css/style.css?v=101.0.0.104">
+</head>
+<body>
+<!-- Material Design Filled SVG Icon Sprite -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="ic-flight" viewBox="0 0 24 24">
+    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+  </symbol>
+  <symbol id="ic-add" viewBox="0 0 24 24">
+    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+  </symbol>
+  <symbol id="ic-key" viewBox="0 0 24 24">
+    <path d="M12.65 10A6 6 0 1 0 7 18a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+  </symbol>
+  <symbol id="ic-volume-up" viewBox="0 0 24 24">
+    <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+  </symbol>
+  <symbol id="ic-volume-off" viewBox="0 0 24 24">
+    <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
+  </symbol>
+  <symbol id="ic-dark" viewBox="0 0 24 24">
+    <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+  </symbol>
+  <symbol id="ic-light" viewBox="0 0 24 24">
+    <path d="M6.76 4.84 4.96 3.05 3.55 4.46l1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7 1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91 1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/>
+  </symbol>
+  <symbol id="ic-help" viewBox="0 0 24 24">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
+  </symbol>
+  <symbol id="ic-chat" viewBox="0 0 24 24">
+    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+  </symbol>
+  <symbol id="ic-copy" viewBox="0 0 24 24">
+    <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+  </symbol>
+  <symbol id="ic-back" viewBox="0 0 24 24">
+    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+  </symbol>
+  <symbol id="ic-close" viewBox="0 0 24 24">
+    <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+  </symbol>
+  <symbol id="ic-trophy" viewBox="0 0 24 24">
+    <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+  </symbol>
+  <symbol id="ic-casino" viewBox="0 0 24 24">
+    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-9C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4.5 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-9c-.83 0-1.5-.67-1.5-1.5S15.67 6 16.5 6s1.5.67 1.5 1.5S17.33 9 16.5 9z"/>
+  </symbol>
+  <symbol id="ic-send" viewBox="0 0 24 24">
+    <path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/>
+  </symbol>
+  <symbol id="ic-quick" viewBox="0 0 24 24">
+    <path d="M22 4c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h9v-8h7V4z"/>
+    <path d="M22.5 16h-2.2l1.7-4h-5v6h2v5z"/>
+  </symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24">
+    <path d="M8 5v14l11-7z"/>
+  </symbol>
+  <symbol id="ic-replay" viewBox="0 0 24 24">
+    <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+  </symbol>
+</svg>
+
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="首页">
+    <span class="brand-icon"><svg class="icon"><use href="#ic-flight"/></svg></span>
+    <strong>飞行棋</strong>
+  </a>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnRulesTop" title="规则" aria-label="规则">
+      <svg class="icon"><use href="#ic-help"/></svg>
+    </button>
+    <button class="icon-btn" id="btnSound" title="音效" aria-label="切换音效">
+      <svg class="icon"><use href="#ic-volume-up"/></svg>
+    </button>
+    <button class="icon-btn" id="btnTheme" title="主题" aria-label="切换主题">
+      <svg class="icon"><use href="#ic-light"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="page">
+  <!-- ================= HOME ================= -->
+  <section class="view" id="view-home">
+    <div class="home-hub">
+      <div class="hero-card">
+        <h1 id="homeHeroTitle">飞行棋</h1>
+        <p class="hero-sub">101.0.0.104</p>
+        <div class="hero-actions">
+          <button class="btn btn-filled btn-lg" id="btnCreateHero">
+            <svg class="icon"><use href="#ic-add"/></svg>
+            <span>创建房间</span>
+          </button>
+          <button class="btn btn-outlined btn-lg" id="btnJoinHero">
+            <svg class="icon"><use href="#ic-key"/></svg>
+            <span>加入房间</span>
+          </button>
+        </div>
+        <div class="stat-row">
+          <div class="stat-tile"><strong id="statOnline">0</strong><span>在线</span></div>
+          <div class="stat-tile"><strong id="statOpen">0</strong><span>等待</span></div>
+          <div class="stat-tile"><strong id="statPlaying">0</strong><span>对局</span></div>
+        </div>
+      </div>
+
+      <div class="hero-emblem" aria-hidden="true">
+        <div class="emblem-ring">
+          <span class="emblem-plane p1"><svg class="icon"><use href="#ic-flight"/></svg></span>
+          <span class="emblem-plane p2"><svg class="icon"><use href="#ic-flight"/></svg></span>
+          <span class="emblem-plane p3"><svg class="icon"><use href="#ic-flight"/></svg></span>
+          <span class="emblem-plane p4"><svg class="icon"><use href="#ic-flight"/></svg></span>
+          <div class="emblem-core">
+            <svg class="icon"><use href="#ic-flight"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROOM ================= -->
+  <section class="view" id="view-room" hidden>
+    <!-- waiting -->
+    <div id="waitingRoom" class="waiting-room">
+      <div class="room-head">
+        <div class="room-head-main">
+          <a href="#/" class="btn btn-text btn-sm back-btn">
+            <svg class="icon"><use href="#ic-back"/></svg>
+            <span>返回</span>
+          </a>
+          <h2 id="roomTitle">房间</h2>
+          <div class="room-meta">
+            <button class="chip chip-tonal" id="roomCodeBtn" title="复制房号">
+              <strong id="roomCode">-----</strong>
+              <svg class="icon icon-sm"><use href="#ic-copy"/></svg>
+            </button>
+            <span class="chip" id="roomRound">第 1 局</span>
+          </div>
+        </div>
+        <div class="room-head-actions">
+          <button class="btn btn-tonal btn-sm" id="btnCopyLink">
+            <svg class="icon"><use href="#ic-copy"/></svg>
+            <span>复制链接</span>
+          </button>
+          <button class="btn btn-outlined btn-sm" id="btnLeaveWaiting">离开</button>
+        </div>
+      </div>
+
+      <div class="wait-grid" id="waitGrid"></div>
+
+      <div class="surface-card color-panel" id="colorPanel">
+        <div class="panel-head">
+          <strong>选择颜色</strong>
+        </div>
+        <div class="plane-swatches" id="colorSwatches"></div>
+      </div>
+
+      <div class="waiting-actions">
+        <button class="btn btn-filled btn-lg" id="btnStart" hidden>
+          <svg class="icon"><use href="#ic-play"/></svg>
+          <span>开始</span>
+        </button>
+        <p class="hint" id="waitingHint">等待玩家加入并选色</p>
+      </div>
+
+      <div class="surface-card mini-chat">
+        <div class="panel-head"><strong>聊天</strong></div>
+        <div class="mini-chat-list" id="waitingChat"></div>
+        <div class="quick-drawer" id="waitingQuickDrawer" hidden></div>
+        <form class="chat-form" id="waitingChatForm">
+          <input id="waitingChatInput" maxlength="160" placeholder="输入消息" autocomplete="off">
+          <button class="icon-btn icon-btn-sm quick-toggle" type="button" data-quick-toggle="waitingQuickDrawer" title="快捷文案" aria-label="快捷文案" aria-expanded="false">
+            <svg class="icon"><use href="#ic-quick"/></svg>
+          </button>
+          <button class="icon-btn icon-btn-sm icon-btn-filled" type="submit" aria-label="发送">
+            <svg class="icon"><use href="#ic-send"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- game -->
+    <div id="gameRoom" class="game-room" hidden>
+      <div class="game-head">
+        <div class="game-head-left">
+          <a href="#/" class="btn btn-text btn-sm" id="btnLeaveGame">
+            <svg class="icon"><use href="#ic-back"/></svg>
+            <span>离开</span>
+          </a>
+          <div class="room-pill">
+            <span class="live-dot"></span>
+            <strong id="gameRoomName">房间</strong>
+            <span class="mono muted" id="gameRoomCode">-----</span>
+          </div>
+        </div>
+        <div class="turn-pill" id="turnBanner">准备中</div>
+        <div class="game-head-right">
+          <button class="icon-btn icon-btn-sm" id="btnRules" title="规则" aria-label="规则">
+            <svg class="icon"><use href="#ic-help"/></svg>
+          </button>
+          <button class="icon-btn icon-btn-sm" id="btnGameChat" title="聊天" aria-label="聊天">
+            <svg class="icon"><use href="#ic-chat"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hidden Developer Toolbar (only rendered in dev mode) -->
+      <div class="dev-bar" id="devBar" hidden>
+        <div class="dev-group">
+          <span class="dev-lbl">人数</span>
+          <button type="button" data-dev-n="2">2</button>
+          <button type="button" data-dev-n="3">3</button>
+          <button type="button" data-dev-n="4" class="active">4</button>
+          <button type="button" data-dev-n="5">5</button>
+          <button type="button" data-dev-n="6">6</button>
+        </div>
+        <div class="dev-group">
+          <span class="dev-lbl">定点骰</span>
+          <button type="button" data-dev-dice="1">1</button>
+          <button type="button" data-dev-dice="2">2</button>
+          <button type="button" data-dev-dice="3">3</button>
+          <button type="button" data-dev-dice="4">4</button>
+          <button type="button" data-dev-dice="5">5</button>
+          <button type="button" data-dev-dice="6">6</button>
+        </div>
+        <div class="dev-group">
+          <span class="dev-lbl">场景</span>
+          <button type="button" data-dev-setup="crash">撞击</button>
+          <button type="button" data-dev-setup="jump_fly">跳飞</button>
+          <button type="button" data-dev-setup="fly_jump">飞跳</button>
+          <button type="button" data-dev-setup="finish">冲线</button>
+          <select id="devAchievement" aria-label="成就测试">
+            <option value="" selected disabled>成就测试</option>
+            <option value="achievement_double_capture">一箭双雕</option>
+            <option value="achievement_revenge">一雪前耻</option>
+            <option value="achievement_comeback">绝地反击</option>
+            <option value="achievement_double_six">洪福齐天</option>
+            <option value="achievement_grounded">原地坐牢</option>
+            <option value="achievement_airport_regular">机场常客</option>
+            <option value="achievement_near_goal_loss">终点惨案</option>
+            <option value="achievement_first_finish">身先士卒</option>
+            <option value="achievement_clean_sweep">一骑绝尘</option>
+          </select>
+          <button type="button" data-dev-setup="reset">重开</button>
+        </div>
+        <div class="dev-group">
+          <span class="dev-lbl">音效</span>
+          <button type="button" data-dev-sfx="roll">骰</button>
+          <button type="button" data-dev-sfx="capture">撞</button>
+          <button type="button" data-dev-sfx="fly">飞</button>
+          <button type="button" data-dev-sfx="jump">跳</button>
+          <button type="button" data-dev-sfx="win">胜</button>
+          <button type="button" data-dev-sfx="victim_banner">被撞字</button>
+        </div>
+        <button type="button" class="dev-exit" id="btnDevExit">退出</button>
+      </div>
+
+      <div class="game-layout">
+        <div class="board-wrap">
+          <canvas id="boardCanvas" width="880" height="880" aria-label="棋盘"></canvas>
+          <div class="danmaku-layer" id="danmakuLayer" aria-hidden="true"></div>
+          <div class="board-hint" id="boardHint">等待掷骰</div>
+        </div>
+
+        <aside class="game-panel">
+          <div class="surface-card turn-card" id="turnCard">
+            <div class="turn-top">
+              <div class="turn-who">
+                <span class="turn-label" id="turnLabel">当前回合</span>
+                <strong id="turnName">—</strong>
+              </div>
+              <div class="turn-timer" id="turnTimer">30</div>
+            </div>
+
+            <div class="dice-row">
+              <div class="dice-stage" id="diceStage" aria-label="骰子"></div>
+              <div class="dice-info">
+                <strong id="diceText">等待掷骰</strong>
+                <small id="diceHint">掷出 6 可再掷一次</small>
+              </div>
+            </div>
+
+            <button class="btn btn-filled btn-roll" id="btnRoll" disabled>
+              <svg class="icon"><use href="#ic-casino"/></svg>
+              <span id="btnRollLabel">掷骰子</span>
+            </button>
+            <div class="turn-progress"><span id="turnProgressBar"></span></div>
+          </div>
+
+          <div class="players-panel" id="gamePlayers"></div>
+
+          <div class="seg-tabs" role="tablist">
+            <button class="active" data-tab="log" role="tab">动态</button>
+            <button data-tab="chat" role="tab">聊天 <span class="badge" id="chatBadge" hidden>0</span></button>
+          </div>
+          <div class="surface-card panel-body" id="logPane">
+            <div class="log-list" id="logList"></div>
+          </div>
+          <div class="surface-card panel-body" id="chatPane" hidden>
+            <div class="chat-list" id="gameChat"></div>
+            <div class="quick-drawer" id="gameQuickDrawer" hidden></div>
+            <form class="chat-form" id="gameChatForm">
+              <input id="gameChatInput" maxlength="160" placeholder="输入消息" autocomplete="off">
+              <button class="icon-btn icon-btn-sm quick-toggle" type="button" data-quick-toggle="gameQuickDrawer" title="快捷文案" aria-label="快捷文案" aria-expanded="false">
+                <svg class="icon"><use href="#ic-quick"/></svg>
+              </button>
+              <button class="icon-btn icon-btn-sm icon-btn-filled" type="submit" aria-label="发送">
+                <svg class="icon"><use href="#ic-send"/></svg>
+              </button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="propMenu" aria-label="互动道具" hidden></div>
+<div class="milestone-banner" id="milestoneBanner" role="status" hidden></div>
+
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ================= IDENTITY MODAL ================= -->
+<div class="modal" id="identityModal" hidden>
+  <div class="modal-backdrop" data-close-identity></div>
+  <div class="modal-card small-card">
+    <button class="icon-btn modal-close" data-close-identity aria-label="关闭">
+      <svg class="icon"><use href="#ic-close"/></svg>
+    </button>
+    <h3 class="modal-title" id="identityTitle">创建房间</h3>
+    <p class="modal-sub" id="identityRoom">设置昵称与颜色</p>
+    <form id="identityForm" class="form-stack" autocomplete="off">
+      <label class="field">
+        <span>昵称</span>
+        <input id="identityName" maxlength="16" placeholder="输入昵称" required>
+      </label>
+      <div class="field" id="identityMaxRow">
+        <span>人数</span>
+        <div class="seg-group" id="maxPlayersGroup">
+          <button type="button" data-max="2">2 人</button>
+          <button type="button" data-max="3">3 人</button>
+          <button type="button" data-max="4" class="active">4 人</button>
+          <button type="button" data-max="5">5 人</button>
+          <button type="button" data-max="6">6 人</button>
+        </div>
+        <input type="hidden" id="identityMax" value="4">
+      </div>
+      <div class="field">
+        <span>颜色</span>
+        <div class="plane-swatches" id="identityColors"></div>
+      </div>
+      <p class="form-error" id="identityError" hidden></p>
+      <button class="btn btn-filled btn-lg btn-block" type="submit" id="identitySubmit">开始</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= JOIN CODE ================= -->
+<div class="modal" id="codeModal" hidden>
+  <div class="modal-backdrop" data-close-code></div>
+  <div class="modal-card small-card">
+    <button class="icon-btn modal-close" data-close-code aria-label="关闭">
+      <svg class="icon"><use href="#ic-close"/></svg>
+    </button>
+    <h3 class="modal-title">加入房间</h3>
+    <p class="modal-sub">输入 5 位房号</p>
+    <form id="codeForm" class="form-stack">
+      <input id="codeInput" class="code-input" maxlength="8" placeholder="ABC12" autocapitalize="characters" autocomplete="off" required>
+      <button class="btn btn-filled btn-lg btn-block" type="submit">进入</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= RULES ================= -->
+<div class="modal" id="rulesModal" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card rules-card">
+    <button class="icon-btn modal-close" data-close-modal aria-label="关闭">
+      <svg class="icon"><use href="#ic-close"/></svg>
+    </button>
+    <h3 class="modal-title">规则</h3>
+    <div class="rules-list">
+      <div class="rule-item"><strong>起飞</strong><p>掷出 5 或 6 可将机场飞机移至跑道，跑道内安全不撞机。在跑道掷 1 至 6 顺时针驶入棋盘。</p></div>
+      <div class="rule-item"><strong>追加掷骰</strong><p>掷出 6 可再掷一次；若第 2 次仍为 6，正常走子后结束回合，不再追加。</p></div>
+      <div class="rule-item"><strong>跳转与起飞联动</strong><p>棋盘外圈按颜色交替排布。落同色非角位格跳至下一同色格；落同色角位格起飞至下一同色角位，两者双向联动。</p></div>
+      <div class="rule-item"><strong>转折与终点</strong><p>顺时针绕行至本色转折格（安全、不跳转）转入下滑道，恰好抵达终点获胜，超出则回退。</p></div>
+      <div class="rule-item"><strong>撞击</strong><p>落在非安全格上的异色飞机被撞回机场，同色允许叠放。超时 30 秒系统自动操作。</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= GAME OVER ================= -->
+<div class="modal" id="overModal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-card over-card">
+    <div class="over-badge"><svg class="icon"><use href="#ic-trophy"/></svg></div>
+    <h3 id="overTitle">对局结束</h3>
+    <div class="ranking-list" id="overRanking"></div>
+    <div class="over-actions">
+      <button class="btn btn-filled btn-lg" id="btnReset">
+        <svg class="icon"><use href="#ic-replay"/></svg>
+        <span>再来一局</span>
+      </button>
+      <button class="btn btn-outlined btn-lg" id="btnLeaveOver">离开</button>
+    </div>
+    <p class="hint" id="overHint"></p>
+  </div>
+</div>
+
+<script type="module" src="js/dice3d.js?v=101.0.0.104"></script>
+<script src="js/api.js?v=101.0.0.104"></script>
+<script src="js/board.js?v=101.0.0.104"></script>
+<script src="js/app.js?v=101.0.0.104"></script>
+</body>
+</html>

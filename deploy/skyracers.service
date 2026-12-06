@@ -1,0 +1,18 @@
+[Unit]
+Description=Sky Racers flight chess
+After=network.target
+
+[Service]
+Type=simple
+User=flychess
+Group=flychess
+WorkingDirectory=/opt/flychess
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/flychess/app.py --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

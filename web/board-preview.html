@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Racers · 新版规则着色棋盘预览（2～6人）</title>
+<style>
+  :root {
+    --bg: #070d1b;
+    --bg2: #0c162c;
+    --panel: rgba(16, 28, 51, 0.88);
+    --panel-soft: rgba(22, 38, 68, 0.62);
+    --line: rgba(148, 178, 230, 0.16);
+    --line-strong: rgba(148, 178, 230, 0.32);
+    --text: #edf4ff;
+    --muted: #8fa5c9;
+    --accent: #42e0c2;
+    --primary: #5b8cff;
+    --shadow: 0 24px 70px rgba(0, 0, 0, 0.42);
+    --font: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+  html[data-theme="day"] {
+    --bg: #eef4ff;
+    --bg2: #e2ecff;
+    --panel: rgba(255, 255, 255, 0.92);
+    --panel-soft: rgba(240, 246, 255, 0.9);
+    --line: rgba(24, 52, 96, 0.12);
+    --line-strong: rgba(24, 52, 96, 0.25);
+    --text: #10203c;
+    --muted: #5a7093;
+    --accent: #0aa88c;
+    --primary: #3568ff;
+    --shadow: 0 20px 60px rgba(36, 68, 130, 0.15);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--text);
+    background: radial-gradient(1200px 700px at 15% -10%, rgba(91,140,255,.18), transparent 60%),
+                radial-gradient(900px 600px at 90% 5%, rgba(66,224,194,.12), transparent 60%),
+                linear-gradient(180deg, var(--bg), var(--bg2));
+  }
+  .wrap {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 18px 22px 34px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .title-block p {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .seg-group {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    gap: 4px;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: transparent;
+    transition: .16s ease;
+  }
+  button:hover { color: var(--text); background: var(--panel-soft); }
+  button.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), #7b6cff);
+    box-shadow: 0 6px 18px rgba(91,140,255,.32);
+  }
+  .btn-toggle {
+    background: var(--panel);
+    border-color: var(--line);
+    color: var(--text);
+  }
+  .btn-toggle.on {
+    border-color: rgba(66,224,194,.45);
+    color: var(--accent);
+    background: rgba(66,224,194,.10);
+  }
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    align-items: start;
+  }
+  .board-card {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 880px;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 18px;
+    cursor: crosshair;
+  }
+  .hover-bar {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 40px;
+  }
+  .hover-bar strong { color: var(--text); }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card h2 small {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .player-pills {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .player-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: 1px solid var(--line);
+    background: var(--panel-soft);
+    color: var(--text);
+    text-align: left;
+  }
+  .player-pill.full { grid-column: span 2; justify-content: center; }
+  .player-pill.active {
+    border-color: var(--c, var(--accent));
+    background: color-mix(in srgb, var(--c, var(--accent)) 18%, var(--panel-soft));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, var(--accent)) 40%, transparent);
+    color: var(--text);
+  }
+  .swatch {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    background: var(--c);
+    flex-shrink: 0;
+    box-shadow: 0 0 10px color-mix(in srgb, var(--c) 55%, transparent);
+  }
+  .pill-meta {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    min-width: 0;
+  }
+  .pill-meta span { font-size: 12px; font-weight: 700; }
+  .pill-meta small { font-size: 10px; color: var(--muted); }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .metric {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+  }
+  .metric strong { display: block; font-size: 16px; color: var(--text); }
+  .metric span { font-size: 10.5px; color: var(--muted); }
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .legend-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .legend-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-soft);
+    color: var(--text);
+  }
+  .legend strong { color: var(--text); }
+  .route-detail {
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .route-detail b { color: var(--text); }
+  .tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--panel-soft);
+    border: 1px solid var(--line-strong);
+    color: var(--text);
+  }
+  @media (max-width: 1020px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>🛩️ Sky Racers · 新版规则着色棋盘预览</h1>
+      <p>机场 →(5/6)→ 跑道 →(1~6)→ 顺时针交替着色棋盘（普通格 / 跳转格 / 起飞角位 / 转折格）→ 下滑道 → 终点</p>
+    </div>
+    <div class="controls-bar">
+      <div class="seg-group" id="countGroup" role="group" aria-label="人数选择">
+        <button data-n="2">2 人</button>
+        <button data-n="3">3 人</button>
+        <button data-n="4" class="active">4 人 (52格)</button>
+        <button data-n="5">5 人</button>
+        <button data-n="6">6 人</button>
+      </div>
+      <button class="btn-toggle on" id="btnFlights">起飞航线</button>
+      <button class="btn-toggle on" id="btnNumbers">显示编号</button>
+      <button class="btn-toggle" id="btnTheme">🌙 深色</button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <div class="board-card">
+      <canvas id="board" width="880" height="880"></canvas>
+      <div class="hover-bar" id="hoverBar">
+        <span>将鼠标悬停在任意格子、跑道或机场上查看属性；点击右侧玩家可高亮单人完整路线与联动起飞。</span>
+        <span class="tag" id="hoverTag">就绪</span>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <h2>视角聚焦 <small>点击高亮单人路线</small></h2>
+        <div class="player-pills" id="playerPills"></div>
+      </div>
+
+      <div class="card">
+        <h2>当前棋盘参数 <small id="cfgBadge">4 人 · 切角八边形</small></h2>
+        <div class="metrics" id="metrics"></div>
+        <div class="route-detail" id="routeDetail" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>图例说明 <small>棋盘四类格 + 机场/跑道/下滑道</small></h2>
+        <div class="legend">
+          <div class="legend-row">
+            <span class="legend-badge" style="background:rgba(255,77,109,.28);border-color:#ff4d6d;">■</span>
+            <div><strong>普通格 / 跳转格</strong>：全圈按 n 色顺时针交替着色。异色为普通格；落在<strong>同色非角位格</strong>触发跳转（前进 +n 格到下一个同色格）。</div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-badge" style="background:rgba(10,132,255,.32);border-color:#0a84ff;">✈</span>
+            <div><strong>起飞格（2n 个角位）</strong>：位于多边形真实拐角处（带双框与 ✈ 标记）。落在<strong>同色第 1 角位</strong>起飞至下一个同色角位，且与跳转双向联动。</div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-badge" style="background:rgba(48,209,88,.32);border-color:#30d158;">▼</span>
+            <div><strong>转折格（主边正中）</strong>：位于起飞第一格逆时针第一条边的正中间（带向心箭头与同心圆）。落在自己颜色的转折格停下准备进下滑道，不触发跳转。</div>
+          </div>
+          <div class="legend-row">
+            <span class="legend-badge" style="border-style:dashed;border-color:#ffd60a;">🛫</span>
+            <div><strong>机场 &amp; 独立跑道</strong>：掷 5/6 从机场进跑道（安全隔离）；在跑道掷 1～6 沿箭头进入棋盘第 1～6 格。</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const SIZE = 880;
+  const CX = SIZE / 2;
+  const CY = SIZE / 2;
+
+  const PLAYERS = [
+    { key: "red",    name: "赤红", hex: "#ff4d6d" },
+    { key: "blue",   name: "天蓝", hex: "#0a84ff" },
+    { key: "green",  name: "翠绿", hex: "#30d158" },
+    { key: "yellow", name: "明黄", hex: "#f5b800" },
+    { key: "purple", name: "霓紫", hex: "#bf5af2" },
+    { key: "orange", name: "琥珀", hex: "#ff922b" },
+  ];
+
+  // 经数学校验的 2~6 人配置（均满足 S 为奇数、gcd(S,n)=1、每色恰 2 个角位、双向联动不越界）
+  const BOARD_CONFIGS = {
+    2: { S: 13, c1: 3, c2: 9,  inner: 6, R: 296, shape: "矩形双角环 (4角)" },
+    3: { S: 13, c1: 4, c2: 8,  inner: 6, R: 292, shape: "切角正三角形 (6角)" },
+    4: { S: 13, c1: 3, c2: 9,  inner: 6, R: 292, shape: "切角正方形 (8角 · 经典52格)" },
+    5: { S: 11, c1: 3, c2: 7,  inner: 6, R: 292, shape: "切角正五边形 (10角)" },
+    6: { S: 7,  c1: 1, c2: 5,  inner: 6, R: 292, shape: "切角正六边形 (12角)" },
+  };
+
+  const state = {
+    n: 4,
+    focus: -1, // -1 = all players, 0..n-1 = focused player
+    showFlights: true,
+    showNumbers: true,
+    theme: "midnight",
+    hover: null,
+  };
+
+  const canvas = document.getElementById("board");
+  const ctx = canvas.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = SIZE * dpr;
+  canvas.height = SIZE * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  function rgba(hex, alpha) {
+    const num = parseInt(hex.slice(1), 16);
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function buildModel(n) {
+    const base = BOARD_CONFIGS[n];
+    const S = base.S;
+    const M = n * S;
+    const t = Math.floor(S / 2);
+    const c1 = base.c1;
+    const c2 = base.c2;
+    const inner = base.inner;
+    const R = base.R;
+
+    // 切角正 n 边形的 2n 个顶点：让主边和连接边的单格物理间距严格相等
+    const mSteps = c2 - c1;
+    const kSteps = S - mSteps;
+    const dTheta = (Math.PI * 2) / n;
+    const half = dTheta / 2;
+    const u = Math.atan2(mSteps * Math.sin(half), kSteps + mSteps * Math.cos(half));
+    const alphaMain = 2 * u;
+
+    // 让 0 号主边位于正上方 (-PI/2)
+    const sectorAngles = [];
+    const cornersL = [];
+    const cornersR = [];
+    for (let s = 0; s < n; s++) {
+      const th = -Math.PI / 2 + s * dTheta;
+      sectorAngles.push(th);
+      const aL = th - alphaMain / 2;
+      const aR = th + alphaMain / 2;
+      cornersL.push({ x: CX + Math.cos(aL) * R, y: CY + Math.sin(aL) * R, angle: aL });
+      cornersR.push({ x: CX + Math.cos(aR) * R, y: CY + Math.sin(aR) * R, angle: aR });
+    }
+
+    // 计算外圈 M 个格子的物理坐标
+    const cells = new Array(M);
+    const stepLen = (2 * R * Math.sin(u)) / mSteps;
+
+    for (let s = 0; s < n; s++) {
+      const L = cornersL[s];
+      const Rv = cornersR[s];
+      const nextL = cornersL[(s + 1) % n];
+
+      // 1) 主边：从 (s, c1) 到 (s, c2)
+      const mainAng = Math.atan2(Rv.y - L.y, Rv.x - L.x);
+      for (let local = c1; local <= c2; local++) {
+        const f = (local - c1) / mSteps;
+        const pos = s * S + local;
+        cells[pos] = {
+          pos,
+          sector: s,
+          local,
+          colorIdx: pos % n,
+          x: L.x + (Rv.x - L.x) * f,
+          y: L.y + (Rv.y - L.y) * f,
+          tangent: mainAng,
+          isCorner: local === c1 || local === c2,
+          cornerSide: local === c1 ? "L" : local === c2 ? "R" : null,
+          isTurn: local === t,
+        };
+      }
+
+      // 2) 连接边：从 (s, c2) 到 ((s+1)%n, c1)，共 kSteps 段，内部点有 kSteps - 1 个
+      const connAng = Math.atan2(nextL.y - Rv.y, nextL.x - Rv.x);
+      for (let step = 1; step < kSteps; step++) {
+        const f = step / kSteps;
+        const pos = (s * S + c2 + step) % M;
+        const sec = Math.floor(pos / S);
+        const loc = pos % S;
+        cells[pos] = {
+          pos,
+          sector: sec,
+          local: loc,
+          colorIdx: pos % n,
+          x: Rv.x + (nextL.x - Rv.x) * f,
+          y: Rv.y + (nextL.y - Rv.y) * f,
+          tangent: connAng,
+          isCorner: false,
+          cornerSide: null,
+          isTurn: false,
+        };
+      }
+    }
+
+    // 为每位玩家建立完整映射：转折格、起飞第一格、下滑道、跑道、机场、起飞航线
+    const players = [];
+    for (let p = 0; p < n; p++) {
+      let sHome = 0;
+      for (let s = 0; s < n; s++) {
+        if ((s * S + t) % n === p) { sHome = s; break; }
+      }
+      const turnPos = sHome * S + t;
+      const firstPos = ((sHome + 1) % n) * S;
+      const turnStep = ((turnPos - firstPos + M) % M) + 1;
+
+      // 找出该玩家颜色的 2 个角位，按顺时针步数排序
+      const myCorners = cells
+        .filter((c) => c.isCorner && c.colorIdx === p)
+        .map((c) => ({ ...c, step: ((c.pos - firstPos + M) % M) + 1 }))
+        .sort((a, b) => a.step - b.step);
+
+      const flyFrom = myCorners[0];
+      const flyTo = myCorners[1];
+      const preJumpStep = flyFrom.step - n;
+      const postJumpStep = flyTo.step + n;
+      const preJumpPos = (firstPos + preJumpStep - 1) % M;
+      const postJumpPos = (firstPos + postJumpStep - 1) % M;
+
+      // 下滑道坐标：从转折格沿径向直线指向中心
+      const turnCell = cells[turnPos];
+      const armAngle = sectorAngles[sHome];
+      const outerR = Math.hypot(turnCell.x - CX, turnCell.y - CY);
+      const centerR = 54;
+      const slide = [];
+      for (let k = 1; k < inner; k++) {
+        const frac = k / inner;
+        const r = outerR - 18 - (outerR - 18 - centerR) * ((k - 0.35) / (inner - 0.8));
+        slide.push({
+          t: k,
+          x: CX + Math.cos(armAngle) * r,
+          y: CY + Math.sin(armAngle) * r,
+          angle: armAngle,
+        });
+      }
+
+      // 跑道 & 机场：位于连接边 (sHome -> sHome+1) 外侧
+      const firstCell = cells[firstPos];
+      const connStart = cornersR[sHome];
+      const connEnd = cornersL[(sHome + 1) % n];
+      const connDx = connEnd.x - connStart.x;
+      const connDy = connEnd.y - connStart.y;
+      const connLen = Math.hypot(connDx, connDy) || 1;
+      const tx = connDx / connLen;
+      const ty = connDy / connLen;
+      // 向外法线（远离圆心）
+      let nx = ty;
+      let ny = -tx;
+      const midX = (connStart.x + connEnd.x) / 2;
+      const midY = (connStart.y + connEnd.y) / 2;
+      if (nx * (midX - CX) + ny * (midY - CY) < 0) {
+        nx = -nx;
+        ny = -ny;
+      }
+
+      const runwayDist = Math.max(36, Math.min(46, stepLen * 1.05));
+      const runway = {
+        x: firstCell.x + nx * runwayDist,
+        y: firstCell.y + ny * runwayDist,
+        nx, ny, tx, ty,
+        targetX: firstCell.x,
+        targetY: firstCell.y,
+      };
+
+      const airportOffsetOut = n === 6 ? 94 : n === 5 ? 92 : 96;
+      const airportOffsetBack = -24;
+      const airport = {
+        x: midX + nx * airportOffsetOut + tx * airportOffsetBack,
+        y: midY + ny * airportOffsetOut + ty * airportOffsetBack,
+        angle: Math.atan2(ty, tx),
+        size: n >= 5 ? 74 : 82,
+      };
+
+      // 标记转折格归属 & 起飞角位角色
+      cells[turnPos].turnOwner = p;
+      cells[flyFrom.pos].flightRole = "from";
+      cells[flyFrom.pos].flightOwner = p;
+      cells[flyFrom.pos].flightTarget = flyTo.pos;
+      cells[flyTo.pos].flightRole = "to";
+      cells[flyTo.pos].flightOwner = p;
+
+      players.push({
+        seat: p,
+        ...PLAYERS[p],
+        sHome,
+        armAngle,
+        turnPos,
+        firstPos,
+        turnStep,
+        flyFrom,
+        flyTo,
+        preJumpStep,
+        preJumpPos,
+        postJumpStep,
+        postJumpPos,
+        slide,
+        runway,
+        airport,
+      });
+    }
+
+    return { n, S, M, t, c1, c2, inner, R, shape: base.shape, stepLen, cells, players, cornersL, cornersR };
+  }
+
+  let model = buildModel(state.n);
+
+  function palette() {
+    if (state.theme === "day") {
+      return {
+        bg1: "#f9fbff",
+        bg2: "#e8f0ff",
+        boardTrack: "#ffffff",
+        trackStroke: "#cad7ee",
+        text: "#122340",
+        muted: "#5f7598",
+        center: "#ffffff",
+        dimCell: "rgba(180,196,220,0.22)",
+        cellTextDark: "#0b1426",
+        cellTextLight: "#ffffff",
+      };
+    }
+    return {
+      bg1: "#0d1933",
+      bg2: "#070e1f",
+      boardTrack: "#132340",
+      trackStroke: "rgba(155,190,255,0.18)",
+      text: "#edf4ff",
+      muted: "#849bc2",
+      center: "#0c172e",
+      dimCell: "rgba(80,105,150,0.18)",
+      cellTextDark: "#0b1426",
+      cellTextLight: "#ffffff",
+    };
+  }
+
+  function drawArrow(ctx, x1, y1, x2, y2, color, width, dashed, headSize) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 6) return;
+    const ux = dx / len;
+    const uy = dy / len;
+    const ang = Math.atan2(dy, dx);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    if (dashed) ctx.setLineDash(dashed);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2 - ux * (headSize * 0.7), y2 - uy * (headSize * 0.7));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - Math.cos(ang - 0.42) * headSize, y2 - Math.sin(ang - 0.42) * headSize);
+    ctx.lineTo(x2 - Math.cos(ang + 0.42) * headSize, y2 - Math.sin(ang + 0.42) * headSize);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawCurvedArrow(ctx, x1, y1, x2, y2, bend, color, width, dashed, headSize) {
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy) || 1;
+    // 向圆心偏曲，避免和棋盘边重合
+    let nx = -dy / len;
+    let ny = dx / len;
+    if (nx * (CX - mx) + ny * (CY - my) < 0) { nx = -nx; ny = -ny; }
+    const cx = mx + nx * bend;
+    const cy = my + ny * bend;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    if (dashed) ctx.setLineDash(dashed);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.quadraticCurveTo(cx, cy, x2, y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ang = Math.atan2(y2 - cy, x2 - cx);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - Math.cos(ang - 0.42) * headSize, y2 - Math.sin(ang - 0.42) * headSize);
+    ctx.lineTo(x2 - Math.cos(ang + 0.42) * headSize, y2 - Math.sin(ang + 0.42) * headSize);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function draw() {
+    const P = palette();
+    const m = model;
+    ctx.clearRect(0, 0, SIZE, SIZE);
+
+    // 背景
+    const bg = ctx.createRadialGradient(CX, CY, 30, CX, CY, SIZE * 0.65);
+    bg.addColorStop(0, P.bg1);
+    bg.addColorStop(1, P.bg2);
+    roundRect(ctx, 0, 0, SIZE, SIZE, 22);
+    ctx.fillStyle = bg;
+    ctx.fill();
+
+    // 1. 棋盘底层环带（切角正 n 边形）
+    ctx.save();
+    ctx.beginPath();
+    for (let s = 0; s < m.n; s++) {
+      const L = m.cornersL[s];
+      const Rv = m.cornersR[s];
+      if (s === 0) ctx.moveTo(L.x, L.y);
+      else ctx.lineTo(L.x, L.y);
+      ctx.lineTo(Rv.x, Rv.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = state.theme === "day" ? "rgba(255,255,255,0.48)" : "rgba(18,34,64,0.34)";
+    ctx.fill();
+    ctx.strokeStyle = P.boardTrack;
+    ctx.lineWidth = Math.min(44, m.stepLen * 1.05);
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.strokeStyle = P.trackStroke;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. 起飞虚线航线（底层，避免盖住格子）
+    if (state.showFlights) {
+      m.players.forEach((pl) => {
+        const focused = state.focus === -1 || state.focus === pl.seat;
+        const from = pl.flyFrom;
+        const to = pl.flyTo;
+        const alpha = state.focus === pl.seat ? 0.96 : focused ? 0.52 : 0.10;
+        const w = state.focus === pl.seat ? 3.2 : 2;
+        drawCurvedArrow(
+          ctx,
+          from.x, from.y,
+          to.x, to.y,
+          28,
+          rgba(pl.hex, alpha),
+          w,
+          [7, 5],
+          state.focus === pl.seat ? 11 : 8
+        );
+      });
+    }
+
+    // 3. 下滑道（转折格 -> 中心终点）
+    m.players.forEach((pl) => {
+      const focused = state.focus === -1 || state.focus === pl.seat;
+      const alphaScale = focused ? 1 : 0.22;
+      const turnCell = m.cells[pl.turnPos];
+      ctx.save();
+      ctx.strokeStyle = rgba(pl.hex, 0.22 * alphaScale);
+      ctx.lineWidth = 26;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(turnCell.x, turnCell.y);
+      ctx.lineTo(CX + Math.cos(pl.armAngle) * 52, CY + Math.sin(pl.armAngle) * 52);
+      ctx.stroke();
+      ctx.restore();
+
+      pl.slide.forEach((sc, idx) => {
+        const sz = m.n === 2 ? 22 : 24;
+        ctx.save();
+        ctx.translate(sc.x, sc.y);
+        ctx.rotate(sc.angle + Math.PI / 2);
+        roundRect(ctx, -sz / 2, -sz / 2, sz, sz, 7);
+        ctx.fillStyle = P.boardTrack;
+        ctx.fill();
+        ctx.fillStyle = rgba(pl.hex, (0.34 + (idx + 1) * 0.11) * alphaScale);
+        ctx.fill();
+        ctx.strokeStyle = rgba(pl.hex, 0.92 * alphaScale);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        if (state.showNumbers) {
+          ctx.rotate(-(sc.angle + Math.PI / 2));
+          ctx.fillStyle = rgba(P.text, 0.85 * alphaScale);
+          ctx.font = "700 10px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("S" + sc.t, 0, 0.5);
+        }
+        ctx.restore();
+      });
+    });
+
+    // 4. 中心终点（Goal）
+    ctx.save();
+    const goalR = 46;
+    for (let p = 0; p < m.n; p++) {
+      const pl = m.players[p];
+      const focused = state.focus === -1 || state.focus === pl.seat;
+      const a0 = pl.armAngle - Math.PI / m.n;
+      const a1 = pl.armAngle + Math.PI / m.n;
+      ctx.beginPath();
+      ctx.moveTo(CX, CY);
+      ctx.arc(CX, CY, goalR, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = rgba(pl.hex, focused ? 0.34 : 0.08);
+      ctx.fill();
+      ctx.strokeStyle = rgba(pl.hex, focused ? 0.85 : 0.25);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(CX, CY, 22, 0, Math.PI * 2);
+    ctx.fillStyle = P.center;
+    ctx.fill();
+    ctx.strokeStyle = P.trackStroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = P.text;
+    ctx.font = "800 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("终点", CX, CY + 0.5);
+    ctx.restore();
+
+    // 5. 棋盘外圈着色格子（普通格 / 跳转格 / 起飞角位 / 转折格）
+    const cellW = Math.max(22, Math.min(30, m.stepLen * 0.82));
+    const cellH = Math.max(22, Math.min(30, m.stepLen * 0.82));
+
+    m.cells.forEach((cell) => {
+      const owner = m.players[cell.colorIdx];
+      const isFocusedColor = state.focus === -1 || state.focus === cell.colorIdx;
+      const isHovered = state.hover && state.hover.type === "cell" && state.hover.pos === cell.pos;
+      const isFocusedFirst = state.focus >= 0 && m.players[state.focus].firstPos === cell.pos;
+      const isFocusedTurn = state.focus >= 0 && m.players[state.focus].turnPos === cell.pos;
+
+      const w = cell.isCorner ? cellW + 5 : cell.isTurn ? cellW + 4 : cellW;
+      const h = cell.isCorner ? cellH + 5 : cell.isTurn ? cellH + 4 : cellH;
+
+      ctx.save();
+      ctx.translate(cell.x, cell.y);
+
+      if (cell.isCorner) {
+        // 角位用圆角八角/菱感双框区分
+        roundRect(ctx, -w / 2, -h / 2, w, h, 10);
+      } else if (cell.isTurn) {
+        roundRect(ctx, -w / 2, -h / 2, w, h, 11);
+      } else {
+        ctx.rotate(cell.tangent);
+        roundRect(ctx, -w / 2, -h / 2, w, h, 8);
+      }
+
+      ctx.fillStyle = P.boardTrack;
+      ctx.fill();
+
+      const fillAlpha = isHovered
+        ? 0.92
+        : isFocusedColor
+          ? (cell.isCorner || cell.isTurn ? 0.84 : 0.64)
+          : 0.16;
+      ctx.fillStyle = rgba(owner.hex, fillAlpha);
+      ctx.fill();
+
+      ctx.strokeStyle = isHovered
+        ? "#ffffff"
+        : isFocusedColor
+          ? rgba(owner.hex, 1)
+          : rgba(owner.hex, 0.35);
+      ctx.lineWidth = isHovered ? 2.6 : (cell.isCorner || cell.isTurn ? 2.2 : 1.2);
+      ctx.stroke();
+
+      // 角位外圈发光虚线环
+      if (cell.isCorner && isFocusedColor) {
+        roundRect(ctx, -w / 2 - 3.5, -h / 2 - 3.5, w + 7, h + 7, 12);
+        ctx.strokeStyle = cell.flightRole === "from" ? "#ffffff" : rgba(owner.hex, 0.9);
+        ctx.lineWidth = cell.flightRole === "from" ? 1.8 : 1.3;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 聚焦玩家的第 1 格标记环
+      if (isFocusedFirst) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.beginPath();
+        ctx.arc(cell.x, cell.y, w / 2 + 6, 0, Math.PI * 2);
+        ctx.strokeStyle = "#42e0c2";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+        ctx.translate(cell.x, cell.y);
+      }
+
+      // 内部图标（统一回正文字方向）
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.translate(cell.x, cell.y);
+
+      if (cell.isTurn) {
+        // 向心转折箭头
+        const inAng = Math.atan2(CY - cell.y, CX - cell.x);
+        ctx.save();
+        ctx.rotate(inAng);
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.lineTo(4, 0);
+        ctx.lineTo(-4, 5);
+        ctx.stroke();
+        ctx.restore();
+      } else if (cell.isCorner) {
+        ctx.fillStyle = isFocusedColor ? "#ffffff" : rgba(P.text, 0.35);
+        ctx.font = "700 12px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(cell.flightRole === "from" ? "✈" : "◎", 0, 0.5);
+      } else if (state.showNumbers) {
+        let label = String(cell.pos);
+        if (state.focus >= 0) {
+          const fp = m.players[state.focus];
+          const step = ((cell.pos - fp.firstPos + m.M) % m.M) + 1;
+          label = step <= fp.turnStep ? String(step) : "·";
+        }
+        ctx.fillStyle = isFocusedColor
+          ? (state.theme === "day" && owner.key === "yellow" ? P.cellTextDark : P.cellTextLight)
+          : rgba(P.muted, 0.5);
+        ctx.font = "700 9.5px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, 0, 0.5);
+      }
+
+      ctx.restore();
+    });
+
+    // 6. 聚焦玩家的联动示意（先跳后飞 & 先飞后跳）
+    if (state.focus >= 0) {
+      const pl = m.players[state.focus];
+      const preC = m.cells[pl.preJumpPos];
+      const fromC = pl.flyFrom;
+      const toC = pl.flyTo;
+      const postC = m.cells[pl.postJumpPos];
+
+      // preJump -> flyFrom 跳转弧线
+      drawCurvedArrow(ctx, preC.x, preC.y, fromC.x, fromC.y, -22, "#ffd60a", 2.4, [4, 3], 9);
+      // flyTo -> postJump 飞后联跳弧线
+      drawCurvedArrow(ctx, toC.x, toC.y, postC.x, postC.y, -22, "#42e0c2", 2.4, [4, 3], 9);
+
+      // 标注气泡
+      drawBadge(ctx, preC.x, preC.y - 20, "跳前 #" + pl.preJumpStep, "#ffd60a");
+      drawBadge(ctx, fromC.x, fromC.y - 22, "起飞 #" + pl.flyFrom.step, pl.hex);
+      drawBadge(ctx, toC.x, toC.y - 22, "落角 #" + pl.flyTo.step, pl.hex);
+      drawBadge(ctx, postC.x, postC.y - 20, "联跳 #" + pl.postJumpStep, "#42e0c2");
+    }
+
+    // 7. 独立跑道（Runway）与 机场（Airport）
+    m.players.forEach((pl) => {
+      const focused = state.focus === -1 || state.focus === pl.seat;
+      const alphaScale = focused ? 1 : 0.25;
+      const rw = pl.runway;
+      const ap = pl.airport;
+
+      // 机场 -> 跑道 连线
+      drawArrow(ctx, ap.x, ap.y, rw.x, rw.y, rgba(pl.hex, 0.55 * alphaScale), 1.8, [4, 4], 7);
+
+      // 跑道 -> 起飞第一格 箭头
+      drawArrow(
+        ctx,
+        rw.x - rw.nx * 14, rw.y - rw.ny * 14,
+        rw.targetX + rw.nx * 18, rw.targetY + rw.ny * 18,
+        rgba(pl.hex, 0.95 * alphaScale),
+        2.4,
+        null,
+        9
+      );
+
+      // 跑道待命格
+      const rwHover = state.hover && state.hover.type === "runway" && state.hover.seat === pl.seat;
+      ctx.save();
+      ctx.translate(rw.x, rw.y);
+      ctx.beginPath();
+      ctx.arc(0, 0, rwHover ? 17 : 15, 0, Math.PI * 2);
+      ctx.fillStyle = P.boardTrack;
+      ctx.fill();
+      ctx.fillStyle = rgba(pl.hex, 0.28 * alphaScale);
+      ctx.fill();
+      ctx.strokeStyle = rwHover ? "#ffffff" : rgba(pl.hex, 0.95 * alphaScale);
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = rgba(P.text, 0.95 * alphaScale);
+      ctx.font = "800 9.5px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("跑道", 0, 0.5);
+      ctx.restore();
+
+      // 机场基地
+      const apHover = state.hover && state.hover.type === "airport" && state.hover.seat === pl.seat;
+      const sz = ap.size;
+      ctx.save();
+      ctx.translate(ap.x, ap.y);
+      roundRect(ctx, -sz / 2, -sz / 2, sz, sz, 16);
+      ctx.fillStyle = P.boardTrack;
+      ctx.fill();
+      ctx.fillStyle = rgba(pl.hex, (apHover ? 0.28 : 0.16) * alphaScale);
+      ctx.fill();
+      ctx.strokeStyle = apHover ? "#ffffff" : rgba(pl.hex, 0.8 * alphaScale);
+      ctx.lineWidth = apHover ? 2.4 : 1.8;
+      ctx.stroke();
+
+      // 4 个停机位 + 飞机棋子
+      const off = sz * 0.22;
+      [[-off, -off], [off, -off], [-off, off], [off, off]].forEach(([ox, oy], idx) => {
+        ctx.beginPath();
+        ctx.arc(ox, oy, 11, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(pl.hex, 0.88 * alphaScale);
+        ctx.fill();
+        ctx.strokeStyle = rgba("#ffffff", 0.9 * alphaScale);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 9px Inter, system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(idx + 1), ox, oy + 0.5);
+      });
+
+      // 机场名称标签
+      ctx.fillStyle = rgba(pl.hex, 0.98 * alphaScale);
+      ctx.font = "800 11px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pl.name + "机场", 0, sz / 2 + 13);
+      ctx.restore();
+    });
+
+    // 顺时针方向提示水印
+    ctx.save();
+    ctx.fillStyle = rgba(P.muted, 0.6);
+    ctx.font = "600 11px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`顺时针行进 ↻ · ${m.n} 人局 · 外圈 ${m.M} 格 (${m.n}×${m.S}) · ${m.shape}`, CX, SIZE - 14);
+    ctx.restore();
+  }
+
+  function drawBadge(ctx, x, y, text, color) {
+    ctx.save();
+    ctx.font = "700 10px Inter, system-ui, sans-serif";
+    const tw = ctx.measureText(text).width + 12;
+    const th = 18;
+    const bx = Math.max(tw / 2 + 6, Math.min(SIZE - tw / 2 - 6, x));
+    const by = Math.max(th / 2 + 6, Math.min(SIZE - th / 2 - 6, y));
+    roundRect(ctx, bx - tw / 2, by - th / 2, tw, th, 9);
+    ctx.fillStyle = "rgba(8,14,30,0.9)";
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, bx, by + 0.5);
+    ctx.restore();
+  }
+
+  function renderUI() {
+    const m = model;
+    document.getElementById("cfgBadge").textContent = `${m.n} 人 · ${m.shape}`;
+
+    // 玩家视角按钮
+    const pills = document.getElementById("playerPills");
+    let html = `<button class="player-pill full${state.focus === -1 ? " active" : ""}" data-focus="-1">全部玩家视角（总览）</button>`;
+    m.players.forEach((pl) => {
+      html += `<button class="player-pill${state.focus === pl.seat ? " active" : ""}" style="--c:${pl.hex}" data-focus="${pl.seat}">
+        <span class="swatch" style="--c:${pl.hex}"></span>
+        <span class="pill-meta"><span>${pl.name}（玩家 ${pl.seat + 1}）</span><small>起飞 #${pl.flyFrom.step}→#${pl.flyTo.step} · 转折 #${pl.turnStep}</small></span>
+      </button>`;
+    });
+    pills.innerHTML = html;
+
+    // 指标卡片
+    const sample = m.players[state.focus >= 0 ? state.focus : 0];
+    document.getElementById("metrics").innerHTML = `
+      <div class="metric"><strong>${m.M} 格</strong><span>外圈总格数 (${m.n} 段 × ${m.S} 格)</span></div>
+      <div class="metric"><strong>${m.n * 2} 个角位</strong><span>每色恰 2 个同色角位</span></div>
+      <div class="metric"><strong>第 ${sample.turnStep} 步</strong><span>跑道→转折格步数</span></div>
+      <div class="metric"><strong>+${sample.flyTo.step - sample.flyFrom.step} 格</strong><span>起飞航线跨度 (${Math.round(((sample.flyTo.step - sample.flyFrom.step) / sample.turnStep) * 100)}%)</span></div>
+    `;
+
+    // 详细路线说明
+    const detail = document.getElementById("routeDetail");
+    detail.innerHTML = `
+      以 <b style="color:${sample.hex}">${sample.name}</b> 为例：<br>
+      • 掷 5/6 从<b>机场</b>进<b>跑道</b>；掷 1 进外圈格 <b>#${sample.firstPos}</b>（第 1 步，异色不立即跳）。<br>
+      • <b>先跳后飞</b>：落第 <b>${sample.preJumpStep}</b> 步（格 #${sample.preJumpPos}）→ 跳 +${m.n} 到第 <b>${sample.flyFrom.step}</b> 步（起飞角位）→ 起飞至第 <b>${sample.flyTo.step}</b> 步（目标角位）。<br>
+      • <b>先飞后跳</b>：直接落第 <b>${sample.flyFrom.step}</b> 步 → 起飞至第 <b>${sample.flyTo.step}</b> 步 → 联动再跳 +${m.n} 到第 <b>${sample.postJumpStep}</b> 步（仍 &lt; 转折格第 ${sample.turnStep} 步，绝不越界）。<br>
+      • 顺时针至第 <b>${sample.turnStep}</b> 步（格 #${sample.turnPos}，位于起飞第一格逆时针第一条边正中）进入<b>下滑道</b>，走 6 步抵<b>终点</b>。
+    `;
+  }
+
+  function updateHoverBar() {
+    const bar = document.getElementById("hoverBar");
+    const h = state.hover;
+    if (!h) {
+      bar.innerHTML = `<span>将鼠标悬停在任意格子、跑道或机场上查看属性；点击右侧玩家可高亮单人完整路线与联动起飞。</span><span class="tag">就绪</span>`;
+      return;
+    }
+    const m = model;
+    if (h.type === "airport") {
+      const pl = m.players[h.seat];
+      bar.innerHTML = `<span><strong style="color:${pl.hex}">${pl.name}机场</strong>：初始 4 架飞机停放区（安全）。掷出 5 或 6 可选一架进跑道。</span><span class="tag">机场</span>`;
+      return;
+    }
+    if (h.type === "runway") {
+      const pl = m.players[h.seat];
+      bar.innerHTML = `<span><strong style="color:${pl.hex}">${pl.name}跑道</strong>：起飞待命位（独立安全不撞机）。掷出 1～6 顺时针进入格 #${pl.firstPos} 起步。</span><span class="tag">跑道</span>`;
+      return;
+    }
+    const c = m.cells[h.pos];
+    const owner = m.players[c.colorIdx];
+    let kind = "普通格 / 同色跳转格";
+    let tag = "普通/跳转";
+    let extra = `仅 <strong style="color:${owner.hex}">${owner.name}</strong> 落此格时跳转 +${m.n} 格至 #${(c.pos + m.n) % m.M}；其他颜色视为普通格。`;
+    if (c.isTurn) {
+      kind = `${owner.name}转折格`;
+      tag = "转折格";
+      extra = `<strong style="color:${owner.hex}">${owner.name}</strong> 落此格停住进入下滑道（安全、不跳转）；其他颜色视为普通格。`;
+    } else if (c.isCorner) {
+      if (c.flightRole === "from") {
+        kind = `${owner.name}起飞格（第 1 角位）`;
+        tag = "起飞格 ✈";
+        extra = `<strong style="color:${owner.hex}">${owner.name}</strong> 落此格起飞至同色第 2 角位 #${c.flightTarget}，落地后联动跳转 +${m.n} 格。`;
+      } else {
+        kind = `${owner.name}角位落点（第 2 角位）`;
+        tag = "同色落角";
+        extra = `<strong style="color:${owner.hex}">${owner.name}</strong> 的起飞降落角位；直接落此格时触发同色跳转 +${m.n} 格。`;
+      }
+    }
+    let stepInfo = "";
+    if (state.focus >= 0) {
+      const fp = m.players[state.focus];
+      const step = ((c.pos - fp.firstPos + m.M) % m.M) + 1;
+      stepInfo = ` · 对${fp.name}为第 <strong>${step}</strong> 步`;
+    }
+    bar.innerHTML = `<span><strong>格 #${c.pos}</strong>（着色：<strong style="color:${owner.hex}">${owner.name}</strong>${stepInfo}）— ${extra}</span><span class="tag">${tag}</span>`;
+  }
+
+  function hitTest(e) {
+    const rect = canvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * SIZE;
+    const y = ((e.clientY - rect.top) / rect.height) * SIZE;
+    const m = model;
+
+    for (const c of m.cells) {
+      if (Math.hypot(c.x - x, c.y - y) <= 18) return { type: "cell", pos: c.pos };
+    }
+    for (const pl of m.players) {
+      if (Math.hypot(pl.runway.x - x, pl.runway.y - y) <= 18) return { type: "runway", seat: pl.seat };
+      if (Math.abs(x - pl.airport.x) <= pl.airport.size / 2 && Math.abs(y - pl.airport.y) <= pl.airport.size / 2) {
+        return { type: "airport", seat: pl.seat };
+      }
+    }
+    return null;
+  }
+
+  // 事件绑定
+  document.getElementById("countGroup").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-n]");
+    if (!btn) return;
+    state.n = parseInt(btn.dataset.n, 10);
+    if (state.focus >= state.n) state.focus = -1;
+    model = buildModel(state.n);
+    document.querySelectorAll("#countGroup button").forEach((b) => b.classList.toggle("active", b === btn));
+    state.hover = null;
+    renderUI();
+    updateHoverBar();
+    draw();
+  });
+
+  document.getElementById("playerPills").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-focus]");
+    if (!btn) return;
+    state.focus = parseInt(btn.dataset.focus, 10);
+    renderUI();
+    updateHoverBar();
+    draw();
+  });
+
+  document.getElementById("btnFlights").addEventListener("click", (e) => {
+    state.showFlights = !state.showFlights;
+    e.currentTarget.classList.toggle("on", state.showFlights);
+    draw();
+  });
+
+  document.getElementById("btnNumbers").addEventListener("click", (e) => {
+    state.showNumbers = !state.showNumbers;
+    e.currentTarget.classList.toggle("on", state.showNumbers);
+    draw();
+  });
+
+  document.getElementById("btnTheme").addEventListener("click", (e) => {
+    state.theme = state.theme === "midnight" ? "day" : "midnight";
+    document.documentElement.setAttribute("data-theme", state.theme);
+    e.currentTarget.textContent = state.theme === "day" ? "☀️ 浅色" : "🌙 深色";
+    draw();
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const hit = hitTest(e);
+    const changed = JSON.stringify(hit) !== JSON.stringify(state.hover);
+    if (changed) {
+      state.hover = hit;
+      updateHoverBar();
+      draw();
+    }
+  });
+
+  canvas.addEventListener("pointerleave", () => {
+    if (state.hover) {
+      state.hover = null;
+      updateHoverBar();
+      draw();
+    }
+  });
+
+  renderUI();
+  updateHoverBar();
+  draw();
+})();
+</script>
+</body>
+</html>
