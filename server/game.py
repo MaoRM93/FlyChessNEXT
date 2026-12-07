@@ -12,7 +12,7 @@ Zones
               * jump   : same-colored non-corner, non-turn cell (jumps +n).
               * flight : same-colored first corner cell (flies to next same-color corner).
               * turn   : midpoint of the edge immediately counter-clockwise from
-                         the player's first board cell (safe for owner, enters slide).
+                         the player's first board cell (enters slide; not safe).
 - slide   : private inner lane of length L = 6 (t = 1..6, safe).
             t = 6 is the goal (终点). Overshooting bounces back: 2*L - (t + d).
 
@@ -214,12 +214,7 @@ def _copy_plane(plane):
 
 
 def _is_plane_safe(cfg, seat, plane):
-    zone = plane["zone"]
-    if zone in ("airport", "runway", "slide"):
-        return True
-    if zone == "board" and plane["pos"] == cfg["turn_pos"][seat]:
-        return True
-    return False
+    return plane["zone"] in ("airport", "runway", "slide")
 
 
 def _slide_path(t, n, path, inner):
@@ -304,6 +299,7 @@ def _simulate_move(game, seat, plane, dice):
                 pos = (pos + 1) % outer
                 path.append({"zone": "board", "pos": pos, "t": 0, "kind": "walk"})
             result_plane = {"zone": "board", "pos": turn_pos, "t": 0}
+            landing_steps.append((len(path) - 1, turn_pos))
             stopped_on_turn = True
         else:
             for _ in range(remain):
@@ -335,24 +331,22 @@ def _simulate_move(game, seat, plane, dice):
                     pos = (pos + n) % outer
                     jump_used = True
                     path.append({"zone": "board", "pos": pos, "t": 0, "kind": "jump"})
+                    landing_steps.append((len(path) - 1, pos))
                     if pos == turn_pos:
                         stopped_on_turn = True
-                    else:
-                        landing_steps.append((len(path) - 1, pos))
             else:
                 # Path A: Jump first -> Linked Flight if landing on own flight corner
                 pos = (pos + n) % outer
                 jump_used = True
                 path.append({"zone": "board", "pos": pos, "t": 0, "kind": "jump"})
+                landing_steps.append((len(path) - 1, pos))
                 if pos == turn_pos:
                     stopped_on_turn = True
-                else:
+                elif pos == flight["from"]:
+                    pos = flight["to"]
+                    flight_used = True
+                    path.append({"zone": "board", "pos": pos, "t": 0, "kind": "fly"})
                     landing_steps.append((len(path) - 1, pos))
-                    if pos == flight["from"]:
-                        pos = flight["to"]
-                        flight_used = True
-                        path.append({"zone": "board", "pos": pos, "t": 0, "kind": "fly"})
-                        landing_steps.append((len(path) - 1, pos))
             result_plane["pos"] = pos
 
     return {
@@ -369,18 +363,11 @@ def _simulate_move(game, seat, plane, dice):
 
 
 def _collect_captures(game, seat, landing_steps):
-    cfg = game["config"]
-    turn_pos = cfg["turn_pos"]
     seen = set()
     hits = []
     for step_idx, land_pos in landing_steps:
-        if land_pos == turn_pos[seat]:
-            continue
         for opp in game["players"]:
             if opp["seat"] == seat:
-                continue
-            # Opponent parked on their own turn cell is safe
-            if land_pos == turn_pos[opp["seat"]]:
                 continue
             for i, opp_plane in enumerate(opp["planes"]):
                 key = (opp["seat"], i)

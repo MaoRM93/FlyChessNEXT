@@ -160,24 +160,35 @@ class RuleTest(unittest.TestCase):
         g.apply_move(game, 0, 0)
         self.assertEqual(game["players"][0]["planes"][0], preview)
 
-    def test_turn_cell_stops_without_jump_and_is_safe(self):
+    def test_turn_cell_stops_without_jump_and_allows_capture(self):
         game = make_game(4)
         cfg = game["config"]
         tp0 = cfg["turn_pos"][0]
         game["players"][0]["planes"][0] = {"zone": "board", "pos": (tp0 - 2) % cfg["outer"], "t": 0}
         set_turn(game, 0, 2)
         res = g.apply_move(game, 0, 0)
-        # Stays on board at turn_pos, does NOT jump!
+        # Stays on board at turn_pos, does NOT jump, and is NOT safe!
         self.assertEqual(game["players"][0]["planes"][0], {"zone": "board", "pos": tp0, "t": 0})
         self.assertFalse(res["last_move"]["jump"])
-        self.assertTrue(res["last_move"]["safe"])
+        self.assertFalse(res["last_move"]["safe"])
 
-        # Opponent landing on player 0's turn cell CANNOT capture player 0!
+        # Opponent landing on player 0's turn cell CAN capture player 0!
         game["players"][1]["planes"][0] = {"zone": "board", "pos": (tp0 - 1) % cfg["outer"], "t": 0}
         set_turn(game, 1, 1)
         res2 = g.apply_move(game, 1, 0)
-        self.assertEqual(res2["captured"], [])
-        self.assertEqual(game["players"][0]["planes"][0]["pos"], tp0)
+        self.assertEqual(len(res2["captured"]), 1)
+        self.assertEqual(res2["captured"][0]["seat"], 0)
+        self.assertEqual(res2["captured"][0]["at_pos"], tp0)
+        self.assertEqual(game["players"][0]["planes"][0]["zone"], "airport")
+
+        # Player 0 landing on own turn cell CAN also capture an opponent parked there!
+        game["players"][0]["planes"][0] = {"zone": "board", "pos": (tp0 - 2) % cfg["outer"], "t": 0}
+        set_turn(game, 0, 2)
+        res3 = g.apply_move(game, 0, 0)
+        self.assertEqual(len(res3["captured"]), 1)
+        self.assertEqual(res3["captured"][0]["seat"], 1)
+        self.assertEqual(res3["captured"][0]["at_pos"], tp0)
+        self.assertEqual(game["players"][1]["planes"][0]["zone"], "airport")
 
     def test_turn_cell_enters_slide_and_bounces(self):
         game = make_game(4)
