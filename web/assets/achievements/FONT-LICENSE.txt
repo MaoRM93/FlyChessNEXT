@@ -7,7 +7,7 @@ It was downloaded from
 Author/Designer:
     Arphic Technology Co., Ltd.
     http://www.arphic.com.tw/
-
+    
 Copyright:
     (Copied from 'license/english/ARPHICPL.TXT'.
      See 'license/big5/ARPHICPL.TXT' or 'license/gb/ARPHICPL.TXT'

@@ -52,11 +52,6 @@
         method: "POST", body: {}, token: token,
       });
     },
-    setProfile(code, token, payload) {
-      return this.request("/api/rooms/" + encodeURIComponent(code) + "/profile", {
-        method: "POST", body: payload, token: token,
-      });
-    },
     setColor(code, token, color) {
       return this.request("/api/rooms/" + encodeURIComponent(code) + "/color", {
         method: "POST", body: { color: color }, token: token,

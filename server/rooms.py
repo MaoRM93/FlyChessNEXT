@@ -424,23 +424,6 @@ class RoomManager:
             if not room["players"]:
                 self.rooms.pop(room["code"], None)
 
-    def set_profile(self, token, code, name=None, avatar=None):
-        with LOCK:
-            room = self._get(code)
-            p = self._member(room, token)
-            if p is None:
-                raise RoomError(403, "不在此房间")
-            if room["status"] != "waiting":
-                raise RoomError(409, "对局已开始")
-            if name is not None:
-                p["name"] = self._clean_name(name)
-                if room["host_token"] == token:
-                    room["host_name"] = p["name"]
-            if avatar is not None:
-                p["avatar"] = self._clean_avatar(avatar)
-            self._touch_active(room, p)
-            return self._serialize(room, p)
-
     def set_color(self, token, code, color):
         with LOCK:
             room = self._get(code)

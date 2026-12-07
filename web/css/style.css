@@ -1212,107 +1212,6 @@ body.dev-active #boardCanvas {
 .ranking-planes { font-size: 12px; opacity: 0.85; }
 .over-actions { display: flex; gap: var(--space-2); justify-content: center; margin-bottom: var(--space-3); }
 
-/* ---------------- Bold Brush Crash Banner (2s, Mobile/iOS Safe) ---------------- */
-.crash-banner {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  pointer-events: none;
-  overflow: hidden;
-}
-.crash-backdrop {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center, rgba(6, 6, 12, 0.78) 0%, rgba(0, 0, 0, 0.28) 68%, transparent 100%);
-  animation: crashBg 2000ms ease-out forwards;
-}
-.crash-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 92vw;
-  transform: skewX(-12deg) rotate(-6deg);
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.88));
-  will-change: transform, opacity;
-  animation: crashSlam 2000ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.crash-ink {
-  position: absolute;
-  width: 124%;
-  height: 130%;
-  left: -12%;
-  top: -15%;
-  z-index: -1;
-  color: #ef4444;
-  pointer-events: none;
-}
-.crash-banner.attacker .crash-ink { color: #f59e0b; }
-.crash-banner.victim .crash-ink { color: #ef4444; }
-.crash-line {
-  display: block;
-  max-width: 88vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-family: "Xingkai SC", "STXingkai", "Kaiti SC", "STKaiti", "Songti SC", "STHeiti", "PingFang SC", serif;
-  font-weight: 900;
-  font-style: italic;
-  color: #ffffff;
-  line-height: 1.08;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  -webkit-text-stroke: 2.5px #0a0a0c;
-  paint-order: stroke fill;
-  text-shadow:
-    4px 5px 0 #0a0a0c,
-    -2px -2px 0 #0a0a0c,
-    2px -2px 0 #0a0a0c,
-    -2px 2px 0 #0a0a0c,
-    0 0 26px rgba(255, 68, 34, 0.65);
-}
-.crash-line-1 {
-  font-size: clamp(30px, 8.2vw, 84px);
-  transform: translateX(-0.18em);
-}
-.crash-line-2 {
-  font-size: clamp(26px, 7.2vw, 74px);
-  transform: translateX(0.22em) translateY(-0.04em);
-}
-.crash-banner.victim .crash-line {
-  text-shadow:
-    4px 5px 0 #0a0a0c,
-    -2px -2px 0 #0a0a0c,
-    2px -2px 0 #0a0a0c,
-    -2px 2px 0 #0a0a0c,
-    0 0 30px rgba(239, 68, 68, 0.85);
-}
-.crash-banner.attacker .crash-line {
-  text-shadow:
-    4px 5px 0 #0a0a0c,
-    -2px -2px 0 #0a0a0c,
-    2px -2px 0 #0a0a0c,
-    -2px 2px 0 #0a0a0c,
-    0 0 30px rgba(250, 204, 21, 0.8);
-}
-@keyframes crashBg {
-  0%   { opacity: 0; }
-  10%  { opacity: 1; }
-  82%  { opacity: 1; }
-  100% { opacity: 0; }
-}
-@keyframes crashSlam {
-  0%   { opacity: 0; transform: skewX(-12deg) rotate(-10deg) scale(2.2); }
-  10%  { opacity: 1; transform: skewX(-12deg) rotate(-5deg) scale(0.95); }
-  16%  { opacity: 1; transform: skewX(-12deg) rotate(-7.5deg) scale(1.04); }
-  22%  { opacity: 1; transform: skewX(-12deg) rotate(-6deg) scale(1); }
-  80%  { opacity: 1; transform: skewX(-12deg) rotate(-6.5deg) scale(1.03); }
-  100% { opacity: 0; transform: skewX(-16deg) rotate(-5deg) translateX(110px) scale(1.1); }
-}
-
 /* ---------------- Snackbar Toast (Viewport Center) ---------------- */
 .toast-wrap {
   position: fixed;
@@ -1341,6 +1240,11 @@ body.dev-active #boardCanvas {
 }
 .toast.error { background: var(--error-container); color: var(--on-error-container); }
 .toast.ok { background: var(--positive-container); color: var(--on-positive-container); }
+.toast.roll {
+  background: color-mix(in srgb, var(--inverse-surface) 72%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
 @keyframes toastIn { from { opacity: 0; transform: scale(0.9); } }
 @keyframes toastOut { to { opacity: 0; transform: scale(0.94); } }
 
@@ -1524,11 +1428,6 @@ body.dev-active #boardCanvas {
     font-size: 12px;
     padding: 4px 10px 4px 8px;
   }
-  .crash-line {
-    -webkit-text-stroke: 2px #0a0a0c;
-  }
-  .crash-line-1 { font-size: clamp(26px, 8.5vw, 44px); }
-  .crash-line-2 { font-size: clamp(22px, 7.5vw, 38px); }
   .topbar { padding: 0 var(--space-3); }
   .page { padding: var(--space-2) var(--space-3) var(--space-6); }
   .hero-card { padding: var(--space-5); }
@@ -1569,11 +1468,6 @@ body.dev-active #boardCanvas {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
-  }
-  .crash-backdrop,
-  .crash-stage {
-    animation: none !important;
-    opacity: 1 !important;
   }
   .danmaku-item {
     animation-duration: var(--dm-dur, 7.2s) !important;

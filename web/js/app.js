@@ -1158,7 +1158,8 @@
     } else if (re && re.id > S.lastRollId) {
       S.lastRollId = re.id;
       triggerDiceAnimation(re.dice || game.dice || game.last_roll || 1);
-      toast("用户" + (re.name || "") + " 掷出了" + re.dice + "点", "", 2500);
+      const rollActor = re.name ? re.name + " " : "";
+      toast(rollActor + "掷出了 " + re.dice + " 点", "roll", 2500);
     }
     const ev = game.last_event;
     if (ev) S.lastEventId = ev.id;

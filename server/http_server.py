@@ -149,7 +149,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_api(self, path):
         if path == "/api/health":
-            return self._json(200, {"ok": True, "version": "101.0.0.104", "time": time.time()})
+            return self._json(200, {"ok": True, "version": "101.0.0.105", "time": time.time()})
         if path == "/api/stats":
             data = room_mod.MANAGER.public_stats()
             return self._json(200, {"ok": True, "stats": data})
@@ -219,9 +219,6 @@ class Handler(BaseHTTPRequestHandler):
         if code and action == "leave":
             room_mod.MANAGER.leave(token, code)
             return self._json(200, {"ok": True})
-        if code and action == "profile":
-            room = room_mod.MANAGER.set_profile(token, code, body.get("player_name"), body.get("avatar"))
-            return self._json(200, {"ok": True, "room": room})
         if code and action == "color":
             room = room_mod.MANAGER.set_color(token, code, body.get("color"))
             return self._json(200, {"ok": True, "room": room})
