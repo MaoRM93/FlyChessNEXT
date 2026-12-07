@@ -132,6 +132,12 @@ class RoomManagerTest(unittest.TestCase):
                     self.assertEqual(event["key"], key)
                     self.assertEqual(event["role"], "victim" if key in victim_keys else "attacker")
                     self.assertEqual(event["seat"], int(key in ("airport_regular", "near_goal_loss")))
+                    expected_title = rooms.engine.ACHIEVEMENT_TITLES[key]
+                    expected_player = result["game"]["players"][event["seat"]]["name"]
+                    self.assertTrue(any(
+                        m.get("system") and expected_player in m.get("text", "") and expected_title in m.get("text", "")
+                        for m in result["chat"]
+                    ))
 
 
 if __name__ == "__main__":

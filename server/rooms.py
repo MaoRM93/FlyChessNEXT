@@ -161,6 +161,8 @@ class RoomManager:
                 "game": None,
                 "chat": [],
                 "chat_seq": 0,
+                "last_achievement_chat_id": 0,
+                "last_move_chat_id": 0,
             }
             self.rooms[code] = room
             self._system_chat(room, "%s 创建了房间" % name)
@@ -252,6 +254,8 @@ class RoomManager:
                 "game": engine.new_game(infos),
                 "chat": [],
                 "chat_seq": 0,
+                "last_achievement_chat_id": 0,
+                "last_move_chat_id": 0,
             }
             self.rooms[code] = room
             return {"code": code, "tokens": tokens, "room": self._serialize(room, players[0])}
@@ -283,6 +287,8 @@ class RoomManager:
             if isinstance(preset, str) and preset.startswith("achievement_"):
                 replacement = self._dev_achievement_game(g, preset.removeprefix("achievement_"))
                 room["game"] = replacement
+                room["last_achievement_chat_id"] = 0
+                room["last_move_chat_id"] = 0
                 self._after_action(room)
                 room["last_active"] = self._now()
                 return self._serialize(room, room["players"][replacement["turn"]])
@@ -339,6 +345,8 @@ class RoomManager:
                     "is_bot": False,
                 } for x in room["players"]]
                 room["game"] = engine.new_game(infos)
+                room["last_achievement_chat_id"] = 0
+                room["last_move_chat_id"] = 0
             else:
                 raise RoomError(400, "未知测试场景")
 
@@ -468,6 +476,8 @@ class RoomManager:
                 "is_bot": False,
             } for x in room["players"]]
             room["game"] = engine.new_game(infos)
+            room["last_achievement_chat_id"] = 0
+            room["last_move_chat_id"] = 0
             room["status"] = "playing"
             self._touch_active(room, p)
             self._system_chat(room, "第 %d 局开始，%s 先手" % (room["round"], room["players"][0]["name"]))
@@ -487,6 +497,8 @@ class RoomManager:
             self._transfer_host(room)
             room["round"] += 1
             room["game"] = None
+            room["last_achievement_chat_id"] = 0
+            room["last_move_chat_id"] = 0
             room["status"] = "waiting"
             for x in room["players"]:
                 x["auto"] = False
@@ -564,7 +576,38 @@ class RoomManager:
             room["last_active"] = now
             return msg
 
+    def _sync_achievement_chat(self, room):
+        game = room.get("game")
+        if not game:
+            return
+        players = game.get("players", [])
+        last_move = game.get("last_move")
+        last_move_id = room.get("last_move_chat_id", 0)
+        if last_move and last_move.get("id", 0) > last_move_id:
+            room["last_move_chat_id"] = last_move["id"]
+            attacker_seat = last_move.get("seat")
+            for cap in last_move.get("captures", []):
+                title = engine.CAPTURE_MILESTONE_TITLES.get(cap.get("attack_total"))
+                if title and attacker_seat is not None and 0 <= attacker_seat < len(players):
+                    self._system_chat(room, "%s 获得了成就【%s】" % (players[attacker_seat]["name"], title))
+                v_seat = cap.get("seat")
+                hardship = engine.HARDSHIP_MILESTONE_TITLES.get(cap.get("hit_total"))
+                if hardship and v_seat is not None and 0 <= v_seat < len(players):
+                    self._system_chat(room, "%s 获得了成就【%s】" % (players[v_seat]["name"], hardship))
+        last_ach_id = room.get("last_achievement_chat_id", 0)
+        for ev in game.get("achievements", []):
+            ev_id = ev.get("id", 0)
+            if ev_id <= last_ach_id:
+                continue
+            last_ach_id = ev_id
+            seat = ev.get("seat")
+            title = engine.ACHIEVEMENT_TITLES.get(ev.get("key"))
+            if title and seat is not None and 0 <= seat < len(players):
+                self._system_chat(room, "%s 获得了成就【%s】" % (players[seat]["name"], title))
+        room["last_achievement_chat_id"] = last_ach_id
+
     def _after_action(self, room):
+        self._sync_achievement_chat(room)
         if room["game"] and room["game"]["phase"] == "over":
             room["status"] = "finished"
             room["last_active"] = self._now()

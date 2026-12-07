@@ -32,6 +32,28 @@ TURN_SECONDS = 30
 TEST_DICE = os.environ.get("SKYRACERS_TEST_DICE")
 PLANES_PER_PLAYER = 4
 
+ACHIEVEMENT_TITLES = {
+    "double_capture": "一箭双雕",
+    "revenge": "一雪前耻",
+    "comeback": "绝地反击",
+    "double_six": "洪福齐天",
+    "grounded": "原地坐牢",
+    "airport_regular": "机场常客",
+    "near_goal_loss": "终点惨案",
+    "first_finish": "身先士卒",
+    "clean_sweep": "一骑绝尘",
+}
+CAPTURE_MILESTONE_TITLES = {
+    2: "锋芒毕露",
+    3: "无坚不摧",
+    4: "无人可挡",
+    5: "横扫千军",
+    6: "天下无双",
+}
+HARDSHIP_MILESTONE_TITLES = {
+    3: "连连翻车",
+}
+
 COLOR_OPTIONS = [
     {"key": "red",    "name": "赤红", "hex": "#e53935"},
     {"key": "yellow", "name": "明黄", "hex": "#eab308"},
