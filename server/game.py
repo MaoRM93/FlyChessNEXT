@@ -170,6 +170,7 @@ def new_game(player_infos):
             "returned_planes": set(),
             "grounded_turns": 0,
             "launched_this_turn": False,
+            "airport_dry_rolls": 0,
         })
     now = time.time()
     game = {
@@ -466,12 +467,20 @@ def roll(game, seat, forced_dice=None):
     if game["turn"] != seat:
         raise ValueError("尚未轮到你")
     now = time.time()
+    player = current_player(game)
+    airport_count = sum(1 for p in player["planes"] if p["zone"] == "airport")
     if forced_dice is not None:
         dice = max(1, min(6, int(forced_dice)))
     elif TEST_DICE:
         dice = max(1, min(6, int(TEST_DICE)))
+    elif airport_count >= 3 and player.get("airport_dry_rolls", 0) >= 2:
+        dice = 5 if secrets.randbelow(2) == 0 else 6
     else:
         dice = secrets.randbelow(6) + 1
+    if airport_count >= 3:
+        player["airport_dry_rolls"] = 0 if dice in (5, 6) else player.get("airport_dry_rolls", 0) + 1
+    else:
+        player["airport_dry_rolls"] = 0
     game["dice"] = dice
     game["last_roll"] = dice
     if dice == 6:

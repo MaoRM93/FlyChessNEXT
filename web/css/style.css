@@ -644,17 +644,15 @@ button { cursor: pointer; }
 }
 #boardCanvas {
   display: block;
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1;
   width: min(100%, calc(100dvh - 136px));
-  height: min(100%, calc(100dvh - 136px));
-  max-width: 100%;
-  max-height: 100%;
+  height: auto;
   border-radius: 18px;
   touch-action: manipulation;
 }
 body.dev-active #boardCanvas {
   width: min(100%, calc(100dvh - 186px));
-  height: min(100%, calc(100dvh - 186px));
+  height: auto;
 }
 .board-hint {
   position: absolute;
@@ -1312,12 +1310,12 @@ body.dev-active #boardCanvas {
   }
   #boardCanvas {
     width: min(calc(100vw - 12px), calc(100dvh - 86px));
-    height: min(calc(100vw - 12px), calc(100dvh - 86px));
+    height: auto;
     border-radius: 12px;
   }
   body.dev-active #boardCanvas {
     width: min(calc(100vw - 12px), calc(100dvh - 136px));
-    height: min(calc(100vw - 12px), calc(100dvh - 136px));
+    height: auto;
   }
   .board-hint { display: none; }
 

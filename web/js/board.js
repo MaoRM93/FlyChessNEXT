@@ -172,6 +172,13 @@
       this.canvas.addEventListener("pointerdown", this._onDown);
       this.canvas.addEventListener("pointermove", this._onMove);
       this.canvas.addEventListener("pointerleave", this._onLeave);
+      this._onResize = () => this._fitSquare();
+      window.addEventListener("resize", this._onResize);
+      if (typeof ResizeObserver !== "undefined" && this.canvas.parentElement) {
+        this._resizeObserver = new ResizeObserver(this._onResize);
+        this._resizeObserver.observe(this.canvas.parentElement);
+      }
+      this._fitSquare();
     }
 
     _unbind() {
@@ -179,9 +186,36 @@
       this.canvas.removeEventListener("pointerdown", this._onDown);
       this.canvas.removeEventListener("pointermove", this._onMove);
       this.canvas.removeEventListener("pointerleave", this._onLeave);
+      window.removeEventListener("resize", this._onResize);
+      if (this._resizeObserver) {
+        this._resizeObserver.disconnect();
+        this._resizeObserver = null;
+      }
+    }
+
+    _fitSquare() {
+      const wrap = this.canvas.parentElement;
+      if (!wrap) return;
+      const cs = getComputedStyle(wrap);
+      const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const availW = wrap.clientWidth - padX;
+      const availH = wrap.clientHeight - padY;
+      const mobile = window.innerWidth <= 979;
+      const dev = document.body.classList.contains("dev-active");
+      const reserveY = mobile ? (dev ? 136 : 86) : (dev ? 186 : 136);
+      const vhCap = Math.max(200, (window.innerHeight || 800) - reserveY);
+      const maxH = availH > 0 ? Math.min(availH, vhCap) : vhCap;
+      if (availW <= 0 || maxH <= 0) return;
+      const side = Math.floor(Math.min(availW, maxH));
+      if (side > 0) {
+        this.canvas.style.width = side + "px";
+        this.canvas.style.height = side + "px";
+      }
     }
 
     setState(game, mySeat) {
+      this._fitSquare();
       if (!game) {
         this.game = null;
         this.model = null;

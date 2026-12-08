@@ -283,6 +283,39 @@ class RuleTest(unittest.TestCase):
         self.assertEqual(game["ranking"][0], 0)
         self.assertEqual(len(game["ranking"]), 4)
 
+    def test_airport_pity_guarantee_within_three_rolls(self):
+        game = make_game(2)
+        p = game["players"][0]
+        # With 4 planes in airport, 2 non-5/6 rolls trigger a guaranteed 5 or 6 on the 3rd roll.
+        g.roll(game, 0, forced_dice=1)
+        self.assertEqual(p["airport_dry_rolls"], 1)
+        game["phase"] = "roll"
+        g.roll(game, 0, forced_dice=4)
+        self.assertEqual(p["airport_dry_rolls"], 2)
+        game["phase"] = "roll"
+        dice = g.roll(game, 0)
+        self.assertIn(dice, (5, 6))
+        self.assertEqual(p["airport_dry_rolls"], 0)
+
+        # With exactly 3 planes in airport, pity still guarantees 5 or 6 on the 3rd roll.
+        p["planes"][0] = {"zone": "board", "pos": 1, "t": 0}
+        game["phase"] = "roll"
+        g.roll(game, 0, forced_dice=2)
+        game["phase"] = "roll"
+        g.roll(game, 0, forced_dice=3)
+        self.assertEqual(p["airport_dry_rolls"], 2)
+        game["phase"] = "roll"
+        dice2 = g.roll(game, 0)
+        self.assertIn(dice2, (5, 6))
+        self.assertEqual(p["airport_dry_rolls"], 0)
+
+        # With <3 planes in airport, dry roll counter resets to 0.
+        p["planes"][1] = {"zone": "board", "pos": 2, "t": 0}
+        p["airport_dry_rolls"] = 2
+        game["phase"] = "roll"
+        g.roll(game, 0, forced_dice=1)
+        self.assertEqual(p["airport_dry_rolls"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
