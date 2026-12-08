@@ -834,16 +834,20 @@
         roundRect(ctx, -w / 2, -h / 2, w, h, cell.isTurn ? 11 : cell.isCorner ? 10 : 8);
         ctx.fillStyle = P.track;
         ctx.fill();
-        ctx.fillStyle = rgba(owner.hex, cell.isCorner || cell.isTurn ? 0.90 : 0.66);
+        ctx.fillStyle = rgba(owner.hex, cell.isCorner || cell.isTurn ? 0.44 : 0.28);
         ctx.fill();
+        ctx.strokeStyle = rgba(owner.hex, cell.isCorner || cell.isTurn ? 0.70 : 0.46);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
 
         // Cell icon (pure filled glyphs)
+        const cellInk = document.documentElement.dataset.theme === "dark" ? "#ffffff" : owner.hex;
         ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
         ctx.translate(cell.x, cell.y);
         if (cell.isTurn) {
           const inAng = Math.atan2(ctr.y - cell.y, ctr.x - cell.x);
           ctx.rotate(inAng);
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = cellInk;
           ctx.beginPath();
           ctx.moveTo(-4, -5.5);
           ctx.lineTo(5.5, 0);
@@ -853,12 +857,14 @@
         } else if (cell.isCorner && cell.flightRole === "from") {
           const target = m.cells[owner.flight.to];
           const ang = Math.atan2(target.y - cell.y, target.x - cell.x);
-          this._drawMiniFlightGlyph(ctx, 0, 0, 15, ang, "#ffffff");
+          this._drawMiniFlightGlyph(ctx, 0, 0, 15, ang, cellInk);
         } else if (cell.isCorner) {
           ctx.beginPath();
           ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255,255,255,0.78)";
+          ctx.fillStyle = cellInk;
+          ctx.globalAlpha = 0.82;
           ctx.fill();
+          ctx.globalAlpha = 1;
         }
         ctx.restore();
       });
@@ -1013,15 +1019,19 @@
         roundPoly(ctx, tilePts, cell.isCorner ? 9 : 11);
         ctx.fillStyle = P.track;
         ctx.fill();
-        ctx.fillStyle = rgba(owner.hex, cell.isCorner || cell.isTurn ? 0.90 : 0.66);
+        ctx.fillStyle = rgba(owner.hex, cell.isCorner || cell.isTurn ? 0.44 : 0.28);
         ctx.fill();
+        ctx.strokeStyle = rgba(owner.hex, cell.isCorner || cell.isTurn ? 0.70 : 0.46);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
 
-        // Clean filled cell glyph (zero strokes)
+        // Clean filled cell glyph
+        const cellInk = document.documentElement.dataset.theme === "dark" ? "#ffffff" : owner.hex;
         ctx.translate(cell.x, cell.y);
         if (cell.isTurn) {
           const inAng = Math.atan2(ctr.y - cell.y, ctr.x - cell.x);
           ctx.rotate(inAng);
-          ctx.fillStyle = "#ffffff";
+          ctx.fillStyle = cellInk;
           ctx.beginPath();
           ctx.moveTo(-5, -6.5);
           ctx.lineTo(6.5, 0);
@@ -1031,12 +1041,14 @@
         } else if (cell.isCorner && cell.flightRole === "from") {
           const target = m.cells[owner.flight.to];
           const ang = Math.atan2(target.y - cell.y, target.x - cell.x);
-          this._drawMiniFlightGlyph(ctx, 0, 0, 20, ang, "#ffffff");
+          this._drawMiniFlightGlyph(ctx, 0, 0, 20, ang, cellInk);
         } else if (cell.isCorner) {
           ctx.beginPath();
           ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(255,255,255,0.78)";
+          ctx.fillStyle = cellInk;
+          ctx.globalAlpha = 0.82;
           ctx.fill();
+          ctx.globalAlpha = 1;
         }
         ctx.restore();
       });
@@ -1533,30 +1545,30 @@
       ctx.fillStyle = shadow;
       ctx.fill();
 
-      // Soft circular base disc for crisp contrast on any colored cell
+      // Vivid 100% color disc with crisp white rim for unmistakable contrast against pastel cells
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = hex;
       ctx.fill();
-      ctx.strokeStyle = hex;
-      ctx.lineWidth = (finished ? 1.8 : 2.8) * Math.min(1.2, ms);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = (finished ? 1.8 : 2.5) * Math.min(1.2, ms);
       ctx.stroke();
 
-      // Material filled airplane SVG tinted with player's exact color
-      const iconSz = r * 1.54;
-      this._drawMiniFlightGlyph(ctx, x, y, iconSz, heading, hex);
+      // Material filled airplane SVG in crisp white
+      const iconSz = r * 1.48;
+      this._drawMiniFlightGlyph(ctx, x, y, iconSz, heading, "#ffffff");
 
       // Clear plane index badge (1-4)
       if (!finished) {
         const br = 6.6 * ms;
         ctx.beginPath();
         ctx.arc(x + r * 0.68, y - r * 0.68, br, 0, Math.PI * 2);
-        ctx.fillStyle = hex;
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
         ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = hex;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = hex;
         ctx.font = "800 " + Math.round(8.5 * ms) + "px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";

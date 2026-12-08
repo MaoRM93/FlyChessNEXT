@@ -56,11 +56,11 @@ HARDSHIP_MILESTONE_TITLES = {
 
 COLOR_OPTIONS = [
     {"key": "red",    "name": "赤红", "hex": "#e53935"},
-    {"key": "yellow", "name": "明黄", "hex": "#eab308"},
-    {"key": "green",  "name": "翠绿", "hex": "#16a34a"},
-    {"key": "cyan",   "name": "青碧", "hex": "#0891b2"},
-    {"key": "blue",   "name": "靛蓝", "hex": "#3454e8"},
-    {"key": "purple", "name": "紫红", "hex": "#a12bcc"},
+    {"key": "yellow", "name": "明黄", "hex": "#f59e0b"},
+    {"key": "green",  "name": "翠绿", "hex": "#2ea836"},
+    {"key": "cyan",   "name": "天青", "hex": "#00b8d9"},
+    {"key": "blue",   "name": "深蓝", "hex": "#2546e8"},
+    {"key": "purple", "name": "紫红", "hex": "#a824d6"},
 ]
 COLOR_BY_KEY = {c["key"]: c for c in COLOR_OPTIONS}
 
