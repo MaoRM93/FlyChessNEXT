@@ -142,21 +142,20 @@ button { cursor: pointer; }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  color: var(--on-surface);
   white-space: nowrap;
   flex-shrink: 0;
 }
-.brand-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--shape-md);
-  display: grid;
-  place-items: center;
-  background: var(--primary-container);
-  color: var(--on-primary-container);
+.brand-logo {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+.brand-logo-accent {
+  fill: #2267fa;
+}
+[data-theme="dark"] .brand-logo-accent {
+  fill: #5a8fff;
 }
 .top-actions {
   display: flex;
@@ -1227,23 +1226,29 @@ body.dev-active #boardCanvas {
   max-width: calc(100vw - 32px);
 }
 .toast {
-  padding: 13px 24px;
-  border-radius: var(--shape-lg);
-  background: var(--inverse-surface);
-  color: var(--inverse-on-surface);
-  font-size: 16px;
+  padding: 11px 22px;
+  border-radius: var(--shape-full);
+  background: rgba(71, 85, 105, 0.88);
+  color: #f8fafc;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.01em;
   text-align: center;
-  box-shadow: var(--elevation-3);
-  animation: toastIn var(--motion-spatial-fast), toastOut 220ms ease var(--toast-out-delay, 2.28s) forwards;
-}
-.toast.error { background: var(--error-container); color: var(--on-error-container); }
-.toast.ok { background: var(--positive-container); color: var(--on-positive-container); }
-.toast.roll {
-  background: color-mix(in srgb, var(--inverse-surface) 72%, transparent);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24), 0 2px 6px rgba(15, 23, 42, 0.16);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  animation: toastIn var(--motion-spatial-fast), toastOut 220ms ease var(--toast-out-delay, 2.28s) forwards;
+}
+[data-theme="dark"] .toast {
+  background: rgba(58, 68, 86, 0.88);
+  color: #f1f5f9;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+.toast.roll {
+  background: rgba(71, 85, 105, 0.72);
+}
+[data-theme="dark"] .toast.roll {
+  background: rgba(58, 68, 86, 0.72);
 }
 @keyframes toastIn { from { opacity: 0; transform: scale(0.9); } }
 @keyframes toastOut { to { opacity: 0; transform: scale(0.94); } }
@@ -1429,6 +1434,7 @@ body.dev-active #boardCanvas {
     padding: 4px 10px 4px 8px;
   }
   .topbar { padding: 0 var(--space-3); }
+  .brand-logo { height: 22px; }
   .page { padding: var(--space-2) var(--space-3) var(--space-6); }
   .hero-card { padding: var(--space-5); }
   .hero-actions .btn-lg { flex: 1; min-width: 0; padding: 0 var(--space-4); }
