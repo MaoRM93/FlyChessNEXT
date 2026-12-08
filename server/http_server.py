@@ -149,7 +149,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_api(self, path):
         if path == "/api/health":
-            return self._json(200, {"ok": True, "version": "101.0.0.109", "time": time.time()})
+            return self._json(200, {"ok": True, "version": "101.0.0.110", "time": time.time()})
         if path == "/api/stats":
             data = room_mod.MANAGER.public_stats()
             return self._json(200, {"ok": True, "stats": data})
@@ -237,6 +237,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {"ok": True, "message": msg})
         if code and action == "reset":
             room = room_mod.MANAGER.reset(token, code)
+            return self._json(200, {"ok": True, "room": room})
+        if code and action == "endprompt":
+            room = room_mod.MANAGER.respond_end_prompt(token, code, body.get("action"))
+            return self._json(200, {"ok": True, "room": room})
+        if code and action == "endvote":
+            room = room_mod.MANAGER.cast_end_vote(token, code, bool(body.get("agree")))
             return self._json(200, {"ok": True, "room": room})
         raise room_mod.RoomError(404, "接口不存在")
 

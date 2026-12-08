@@ -82,6 +82,16 @@
         method: "POST", body: {}, token: token,
       });
     },
+    respondEndPrompt(code, token, action) {
+      return this.request("/api/rooms/" + encodeURIComponent(code) + "/endprompt", {
+        method: "POST", body: { action: action }, token: token,
+      });
+    },
+    castEndVote(code, token, agree) {
+      return this.request("/api/rooms/" + encodeURIComponent(code) + "/endvote", {
+        method: "POST", body: { agree: Boolean(agree) }, token: token,
+      });
+    },
     createDevRoom(maxPlayers) {
       return this.request("/api/dev/rooms", { method: "POST", body: { max_players: maxPlayers } });
     },

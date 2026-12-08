@@ -1009,10 +1009,13 @@
     renderAchievements(room);
 
     if (game.phase === "over") {
+      setModal("endPromptModal", false);
+      setModal("endVoteModal", false);
       if (boardBusy()) S.pendingOverRoom = room;
       else showOverModal(room);
     } else {
       setModal("overModal", false);
+      renderEndVoteModals(room);
     }
     updateCountdown();
   }
@@ -1182,6 +1185,20 @@
     timer.textContent = String(sec);
     timer.classList.toggle("warn", sec <= 5);
     if (bar) bar.style.width = Math.min(100, (remain / 30000) * 100) + "%";
+
+    const nowMs = Date.now() + S.clockOffset;
+    if (room.end_prompt) {
+      const pSec = Math.max(0, Math.ceil((room.end_prompt.expires_at * 1000 - nowMs) / 1000));
+      const pEl = $("#endPromptTimer");
+      if (pEl) pEl.textContent = pSec + " 秒后默认不发起";
+      if (pSec <= 0) setModal("endPromptModal", false);
+    }
+    if (room.end_vote) {
+      const vSec = Math.max(0, Math.ceil((room.end_vote.expires_at * 1000 - nowMs) / 1000));
+      const vEl = $("#endVoteTimer");
+      if (vEl) vEl.textContent = "剩余 " + vSec + " 秒";
+      if (vSec <= 0) setModal("endVoteModal", false);
+    }
   }
 
   // ---------------------------------------------------------------- actions
@@ -1385,6 +1402,39 @@
     }
   }
 
+  // ---------------------------------------------------------------- end vote modals
+  function renderEndVoteModals(room) {
+    const nowMs = Date.now() + S.clockOffset;
+    const prompt = room.end_prompt;
+    const showPrompt = Boolean(
+      room.is_host &&
+      prompt &&
+      !room.end_vote &&
+      prompt.expires_at * 1000 > nowMs
+    );
+    if (showPrompt) {
+      $("#endPromptDesc").textContent = (prompt.name || "有玩家") + " 已走完全程，是否发起投票提前结束本局？";
+      setModal("endPromptModal", true);
+    } else {
+      setModal("endPromptModal", false);
+    }
+
+    const vote = room.end_vote;
+    const showVote = Boolean(vote && vote.expires_at * 1000 > nowMs);
+    if (showVote) {
+      $("#endVoteDesc").textContent = (vote.initiator_name || "房主") + " 发起了提前结束投票（需 " + vote.needed + "/" + vote.total + " 票通过）";
+      $("#endVoteStats").textContent = "同意 " + vote.yes + " 票 · 反对 " + vote.no + " 票";
+      const voted = vote.your_vote !== null && vote.your_vote !== undefined;
+      $("#endVoteActions").hidden = voted;
+      const st = $("#endVoteStatus");
+      st.hidden = !voted;
+      if (voted) st.textContent = vote.your_vote ? "你已投票：同意结束" : "你已投票：继续对局";
+      setModal("endVoteModal", true);
+    } else {
+      setModal("endVoteModal", false);
+    }
+  }
+
   // ---------------------------------------------------------------- game over
   function showOverModal(room) {
     const game = room.game;
@@ -1558,6 +1608,40 @@
       switchTab("chat");
       const panel = $(".game-panel");
       if (panel && window.innerWidth < 980) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    $("#btnEndPromptVote").addEventListener("click", async () => {
+      const tok = activeToken();
+      if (!S.roomCode || !tok) return;
+      try {
+        const res = await API.respondEndPrompt(S.roomCode, tok, "start_vote");
+        if (res.room) applyRoomState(res.room);
+      } catch (err) { toast(err.message || "操作失败", "error"); }
+    });
+    $("#btnEndPromptDismiss").addEventListener("click", async () => {
+      const tok = activeToken();
+      if (!S.roomCode || !tok) return;
+      setModal("endPromptModal", false);
+      try {
+        const res = await API.respondEndPrompt(S.roomCode, tok, "dismiss");
+        if (res.room) applyRoomState(res.room);
+      } catch (err) { toast(err.message || "操作失败", "error"); }
+    });
+    $("#btnEndVoteYes").addEventListener("click", async () => {
+      const tok = activeToken();
+      if (!S.roomCode || !tok) return;
+      try {
+        const res = await API.castEndVote(S.roomCode, tok, true);
+        if (res.room) applyRoomState(res.room);
+      } catch (err) { toast(err.message || "投票失败", "error"); }
+    });
+    $("#btnEndVoteNo").addEventListener("click", async () => {
+      const tok = activeToken();
+      if (!S.roomCode || !tok) return;
+      try {
+        const res = await API.castEndVote(S.roomCode, tok, false);
+        if (res.room) applyRoomState(res.room);
+      } catch (err) { toast(err.message || "投票失败", "error"); }
     });
 
     $("#btnReset").addEventListener("click", async () => {

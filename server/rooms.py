@@ -163,6 +163,10 @@ class RoomManager:
                 "chat_seq": 0,
                 "last_achievement_chat_id": 0,
                 "last_move_chat_id": 0,
+                "end_prompt": None,
+                "end_vote": None,
+                "end_vote_seq": 0,
+                "announced_finishes": 0,
             }
             self.rooms[code] = room
             self._system_chat(room, "%s 创建了房间" % name)
@@ -256,6 +260,10 @@ class RoomManager:
                 "chat_seq": 0,
                 "last_achievement_chat_id": 0,
                 "last_move_chat_id": 0,
+                "end_prompt": None,
+                "end_vote": None,
+                "end_vote_seq": 0,
+                "announced_finishes": 0,
             }
             self.rooms[code] = room
             return {"code": code, "tokens": tokens, "room": self._serialize(room, players[0])}
@@ -478,6 +486,9 @@ class RoomManager:
             room["game"] = engine.new_game(infos)
             room["last_achievement_chat_id"] = 0
             room["last_move_chat_id"] = 0
+            room["end_prompt"] = None
+            room["end_vote"] = None
+            room["announced_finishes"] = 0
             room["status"] = "playing"
             self._touch_active(room, p)
             self._system_chat(room, "第 %d 局开始，%s 先手" % (room["round"], room["players"][0]["name"]))
@@ -499,6 +510,9 @@ class RoomManager:
             room["game"] = None
             room["last_achievement_chat_id"] = 0
             room["last_move_chat_id"] = 0
+            room["end_prompt"] = None
+            room["end_vote"] = None
+            room["announced_finishes"] = 0
             room["status"] = "waiting"
             for x in room["players"]:
                 x["auto"] = False
@@ -608,9 +622,99 @@ class RoomManager:
 
     def _after_action(self, room):
         self._sync_achievement_chat(room)
-        if room["game"] and room["game"]["phase"] == "over":
+        game = room.get("game")
+        if not game:
+            return
+        if game["phase"] == "over":
             room["status"] = "finished"
+            room["end_prompt"] = None
+            room["end_vote"] = None
             room["last_active"] = self._now()
+            return
+        ranked = game.get("ranking", [])
+        announced = room.get("announced_finishes", 0)
+        if len(ranked) > announced:
+            for s in ranked[announced:]:
+                self._system_chat(room, "%s 已全部抵达终点！" % game["players"][s]["name"])
+            room["announced_finishes"] = len(ranked)
+            if room.get("end_vote") is None:
+                room["end_vote_seq"] = room.get("end_vote_seq", 0) + 1
+                last_seat = ranked[-1]
+                room["end_prompt"] = {
+                    "id": room["end_vote_seq"],
+                    "seat": last_seat,
+                    "name": game["players"][last_seat]["name"],
+                    "expires_at": self._now() + 30.0,
+                }
+
+    def respond_end_prompt(self, token, code, action):
+        with LOCK:
+            room = self._get(code)
+            p = self._member(room, token)
+            if p is None or room["host_token"] != token:
+                raise RoomError(403, "仅房主可操作")
+            if room["status"] != "playing" or not room.get("game"):
+                raise RoomError(409, "对局未进行中")
+            prompt = room.get("end_prompt")
+            if not prompt:
+                raise RoomError(409, "当前没有待处理弹窗")
+            now = self._now()
+            if now >= prompt["expires_at"]:
+                room["end_prompt"] = None
+                raise RoomError(409, "弹窗已超时")
+            if action == "dismiss":
+                room["end_prompt"] = None
+                self._touch_active(room, p)
+                return self._serialize(room, p)
+            if action != "start_vote":
+                raise RoomError(400, "无效操作")
+            room["end_prompt"] = None
+            total = len(room["game"]["players"])
+            needed = total // 2 + 1
+            room["end_vote_seq"] = room.get("end_vote_seq", 0) + 1
+            room["end_vote"] = {
+                "id": room["end_vote_seq"],
+                "initiator": p["seat"],
+                "initiator_name": p["name"],
+                "votes": {p["seat"]: True},
+                "expires_at": now + 30.0,
+                "total": total,
+                "needed": needed,
+            }
+            self._system_chat(room, "%s 发起了提前结束对局投票（需 %d/%d 票通过）" % (p["name"], needed, total))
+            self._touch_active(room, p)
+            return self._serialize(room, p)
+
+    def cast_end_vote(self, token, code, agree):
+        with LOCK:
+            room = self._get(code)
+            p = self._member(room, token)
+            if p is None:
+                raise RoomError(403, "不在此房间")
+            if room["status"] != "playing" or not room.get("game"):
+                raise RoomError(409, "对局未进行中")
+            vote = room.get("end_vote")
+            if not vote:
+                raise RoomError(409, "当前没有进行中的投票")
+            now = self._now()
+            if now >= vote["expires_at"]:
+                room["end_vote"] = None
+                self._system_chat(room, "提前结束对局投票已超时，继续对局")
+                raise RoomError(409, "投票已超时")
+            vote["votes"][p["seat"]] = bool(agree)
+            yes_count = sum(1 for v in vote["votes"].values() if v)
+            no_count = sum(1 for v in vote["votes"].values() if not v)
+            if yes_count >= vote["needed"]:
+                engine.force_finish_game(room["game"], "投票通过，提前结束对局")
+                room["status"] = "finished"
+                room["end_vote"] = None
+                room["end_prompt"] = None
+                self._system_chat(room, "投票通过，提前结束对局")
+            elif no_count > vote["total"] - vote["needed"]:
+                room["end_vote"] = None
+                self._system_chat(room, "提前结束对局投票未通过，继续对局")
+            self._touch_active(room, p)
+            return self._serialize(room, p)
 
     # ---------------------------------------------------------------- state
     def _serialize(self, room, viewer=None):
@@ -637,6 +741,28 @@ class RoomManager:
             and len(players) >= 2
             and all(p["color"] for p in players)
         )
+        end_prompt = room.get("end_prompt")
+        if end_prompt and now >= end_prompt["expires_at"]:
+            end_prompt = None
+            room["end_prompt"] = None
+        end_vote = room.get("end_vote")
+        if end_vote and now >= end_vote["expires_at"]:
+            end_vote = None
+            room["end_vote"] = None
+        end_vote_view = None
+        if end_vote:
+            yes_count = sum(1 for v in end_vote["votes"].values() if v)
+            no_count = sum(1 for v in end_vote["votes"].values() if not v)
+            end_vote_view = {
+                "id": end_vote["id"],
+                "initiator_name": end_vote["initiator_name"],
+                "yes": yes_count,
+                "no": no_count,
+                "total": end_vote["total"],
+                "needed": end_vote["needed"],
+                "expires_at": end_vote["expires_at"],
+                "your_vote": end_vote["votes"].get(viewer["seat"]) if viewer else None,
+            }
         return {
             "code": room["code"],
             "name": room["name"],
@@ -656,6 +782,8 @@ class RoomManager:
             } if viewer else None,
             "is_host": bool(viewer and viewer["token"] == room["host_token"]),
             "can_start": can_start,
+            "end_prompt": end_prompt,
+            "end_vote": end_vote_view,
             "server_now": now,
         }
 
@@ -734,6 +862,11 @@ class RoomManager:
 
     def _tick_game(self, room, now):
         g = room["game"]
+        if room.get("end_prompt") and now >= room["end_prompt"]["expires_at"]:
+            room["end_prompt"] = None
+        if room.get("end_vote") and now >= room["end_vote"]["expires_at"]:
+            room["end_vote"] = None
+            self._system_chat(room, "提前结束对局投票已超时，继续对局")
         if g["phase"] == "over":
             self._after_action(room)
             return

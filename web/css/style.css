@@ -1208,6 +1208,18 @@ body.dev-active #boardCanvas {
 .ranking-name { flex: 1; font-weight: 700; }
 .ranking-planes { font-size: 12px; opacity: 0.85; }
 .over-actions { display: flex; gap: var(--space-2); justify-content: center; margin-bottom: var(--space-3); }
+.vote-actions { display: flex; gap: var(--space-2); justify-content: center; margin-top: var(--space-3); }
+.vote-stats {
+  margin-top: var(--space-3);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+.vote-timer {
+  margin: var(--space-2) 0 0;
+  font-size: 13px;
+  color: var(--on-surface-variant);
+}
 
 /* ---------------- Snackbar Toast (Viewport Center) ---------------- */
 .toast-wrap {

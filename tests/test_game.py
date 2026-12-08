@@ -267,9 +267,24 @@ class RuleTest(unittest.TestCase):
         )
 
     def test_win_and_ranking(self):
+        # 2-player game: 1st finisher leaves only 1 unfinished player, so game ends immediately.
+        game2 = make_game(2)
+        game2["players"][0]["planes"] = [
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 5},
+        ]
+        set_turn(game2, 0, 1)
+        res2 = g.apply_move(game2, 0, 3)
+        self.assertTrue(res2["game_over"])
+        self.assertEqual(game2["phase"], "over")
+        self.assertEqual(game2["winner"], 0)
+        self.assertEqual(game2["ranking"], [0, 1])
+
+        # 4-player game: 1st finisher does not end the game; turns skip finished players until only 1 remains.
         game = make_game(4)
-        p = game["players"][0]
-        p["planes"] = [
+        game["players"][0]["planes"] = [
             {"zone": "slide", "pos": -1, "t": 6},
             {"zone": "slide", "pos": -1, "t": 6},
             {"zone": "slide", "pos": -1, "t": 6},
@@ -277,11 +292,35 @@ class RuleTest(unittest.TestCase):
         ]
         set_turn(game, 0, 1)
         res = g.apply_move(game, 0, 3)
-        self.assertTrue(res["game_over"])
+        self.assertFalse(res["game_over"])
+        self.assertEqual(game["phase"], "roll")
+        self.assertEqual(game["ranking"], [0])
+        self.assertEqual(game["turn"], 1)
+
+        # Finish seat 1 and seat 2 -> only seat 3 remains -> must end!
+        game["players"][1]["planes"] = [
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 5},
+        ]
+        set_turn(game, 1, 1)
+        res_mid = g.apply_move(game, 1, 3)
+        self.assertFalse(res_mid["game_over"])
+        self.assertEqual(game["ranking"], [0, 1])
+
+        game["players"][2]["planes"] = [
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 5},
+        ]
+        set_turn(game, 2, 1)
+        res_end = g.apply_move(game, 2, 3)
+        self.assertTrue(res_end["game_over"])
         self.assertEqual(game["phase"], "over")
         self.assertEqual(game["winner"], 0)
-        self.assertEqual(game["ranking"][0], 0)
-        self.assertEqual(len(game["ranking"]), 4)
+        self.assertEqual(game["ranking"], [0, 1, 2, 3])
 
     def test_airport_pity_guarantee_within_three_rolls(self):
         game = make_game(2)

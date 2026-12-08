@@ -139,6 +139,57 @@ class RoomManagerTest(unittest.TestCase):
                         for m in result["chat"]
                     ))
 
+    def test_end_prompt_timeout_and_majority_vote(self):
+        created = self.mgr.create("Host", "", max_players=3)
+        code, t0 = created["code"], created["token"]
+        t1 = self.mgr.join(code, "P2")["token"]
+        t2 = self.mgr.join(code, "P3")["token"]
+        self.mgr.set_color(t0, code, "red")
+        self.mgr.set_color(t1, code, "blue")
+        self.mgr.set_color(t2, code, "green")
+        self.mgr.start(t0, code)
+
+        room = self.mgr.rooms[code]
+        g = room["game"]
+        g["players"][0]["planes"] = [
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 6},
+            {"zone": "slide", "pos": -1, "t": 5},
+        ]
+        g["turn"] = 0
+        g["phase"] = "roll"
+        rooms.engine.roll(g, 0, forced_dice=1)
+        self.mgr.move(t0, code, 3)
+
+        # Prompt appears for host, game continues
+        s0 = self.mgr.state(t0, code)
+        self.assertEqual(s0["status"], "playing")
+        self.assertIsNotNone(s0["end_prompt"])
+        self.assertIsNone(s0["end_vote"])
+
+        # Simulate 30s prompt timeout -> expires silently without starting vote
+        room["end_prompt"]["expires_at"] = self.mgr._now() - 1
+        self.mgr.tick()
+        s0_after = self.mgr.state(t0, code)
+        self.assertIsNone(s0_after["end_prompt"])
+        self.assertIsNone(s0_after["end_vote"])
+        self.assertEqual(s0_after["status"], "playing")
+
+        # Re-open prompt and host starts vote -> majority (2/3) ends game
+        room["end_prompt"] = {"id": 99, "seat": 0, "name": "Host", "expires_at": self.mgr._now() + 30}
+        started = self.mgr.respond_end_prompt(t0, code, "start_vote")
+        self.assertIsNone(started["end_prompt"])
+        self.assertIsNotNone(started["end_vote"])
+        self.assertEqual(started["end_vote"]["yes"], 1)
+        self.assertEqual(started["end_vote"]["needed"], 2)
+
+        # P2 votes agree -> 2/3 >= needed -> game ends!
+        voted = self.mgr.cast_end_vote(t1, code, True)
+        self.assertEqual(voted["status"], "finished")
+        self.assertEqual(voted["game"]["phase"], "over")
+        self.assertIsNone(voted["end_vote"])
+
 
 if __name__ == "__main__":
     unittest.main()

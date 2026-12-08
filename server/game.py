@@ -631,11 +631,29 @@ def apply_move(game, seat, plane_id, mode=None):
     if first_finish:
         _achievement(game, seat, "first_finish")
     if _finished(player, inner) >= PLANES_PER_PLAYER:
-        _finish_game(game, seat)
+        if seat not in game["ranking"]:
+            game["ranking"].append(seat)
+        if len(game["ranking"]) == 1 and not any(_finished(p, inner) for p in game["players"] if p["seat"] != seat):
+            _achievement(game, seat, "clean_sweep")
+        remaining = [p for p in game["players"] if _finished(p, inner) < PLANES_PER_PLAYER]
+        if len(remaining) <= 1:
+            _finish_game(game)
+            return {
+                "captured": captured,
+                "finished": sim["finished"],
+                "game_over": True,
+                "last_move": move_record,
+            }
+        _log(game, "%s 已全部抵达终点" % player["name"], "finish")
+        game["dice"] = None
+        game["moves"] = []
+        game["auto_pass_at"] = 0
+        end_turn(game)
+        _bump(game)
         return {
             "captured": captured,
             "finished": sim["finished"],
-            "game_over": True,
+            "game_over": False,
             "last_move": move_record,
         }
 
@@ -661,24 +679,35 @@ def apply_move(game, seat, plane_id, mode=None):
     }
 
 
-def _finish_game(game, winner_seat):
+def _finish_game(game, reason=None):
     cfg = game["config"]
-    others = sorted(
-        [p for p in game["players"] if p["seat"] != winner_seat],
+    inner = cfg["inner"]
+    ranked = list(game["ranking"])
+    remaining = sorted(
+        [p for p in game["players"] if p["seat"] not in ranked],
         key=lambda p: _progress(p, cfg),
         reverse=True,
     )
-    if not any(_finished(p, cfg["inner"]) for p in others):
-        _achievement(game, winner_seat, "clean_sweep")
-    game["ranking"] = [winner_seat] + [p["seat"] for p in others]
+    ranking = ranked + [p["seat"] for p in remaining]
+    winner_seat = ranking[0]
+    game["ranking"] = ranking
     game["winner"] = winner_seat
     game["phase"] = "over"
     game["turn_deadline"] = 0
     game["auto_pass_at"] = 0
     game["dice"] = None
     game["moves"] = []
-    _log(game, "%s 获胜" % game["players"][winner_seat]["name"], "win")
+    if reason:
+        _log(game, reason, "win")
+    else:
+        _log(game, "%s 获胜" % game["players"][winner_seat]["name"], "win")
     _bump(game)
+
+
+def force_finish_game(game, reason="投票通过，提前结束对局"):
+    if game["phase"] == "over":
+        return
+    _finish_game(game, reason=reason)
 
 
 def _plane_progress(seat, plane, cfg):
@@ -712,7 +741,14 @@ def end_turn(game, keep_log=False):
     else:
         player["grounded_turns"] = 0
     player["launched_this_turn"] = False
-    game["turn"] = (game["turn"] + 1) % len(game["players"])
+    inner = game["config"]["inner"]
+    n_players = len(game["players"])
+    next_turn = game["turn"]
+    for _ in range(n_players):
+        next_turn = (next_turn + 1) % n_players
+        if _finished(game["players"][next_turn], inner) < PLANES_PER_PLAYER:
+            break
+    game["turn"] = next_turn
     game["phase"] = "roll"
     game["dice"] = None
     game["moves"] = []
