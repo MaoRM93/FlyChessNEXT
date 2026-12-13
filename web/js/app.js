@@ -1148,7 +1148,7 @@
           '<div class="pc-stat-row"><span class="pc-stat-lbl">撞飞</span><span class="pc-stat-vals">' + renderColorCounts(p.captures_detail) + "</span></div>" +
           '<div class="pc-stat-row"><span class="pc-stat-lbl">被撞</span><span class="pc-stat-vals">' + renderColorCounts(p.captured_detail) + "</span></div>" +
         "</div>" +
-        '<div class="pc-foot"><div class="pc-planes">' + dots + '</div><span class="pc-goal-cnt">到达 ' + p.finished + "/4</span></div></div>";
+        '<div class="pc-foot"><div class="pc-planes">' + dots + '</div><span class="pc-goal-cnt">到达 ' + p.finished + "/" + p.planes.length + '</span></div></div>';
     }).join("");
   }
 
@@ -1462,7 +1462,7 @@
         '<span class="ranking-no">' + (i + 1) + "</span>" +
         '<span class="ranking-plane" style="color:' + p.hex + '">' + svgIcon("ic-flight") + "</span>" +
         '<span class="ranking-name">' + esc(p.name) + "</span>" +
-        '<span class="ranking-planes">到达 ' + p.finished + "/4  撞击 " + p.captures + "</span></div>";
+        '<span class="ranking-planes">到达 ' + p.finished + "/" + p.planes.length + "  撞击 " + p.captures + "</span></div>";
     }).join("");
     $("#btnReset").hidden = !S.devMode && !room.is_host;
     $("#overHint").textContent = S.devMode ? "" : (room.is_host ? "房主可开启下一局" : "等待房主开启下一局");

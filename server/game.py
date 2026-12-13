@@ -32,6 +32,16 @@ TURN_SECONDS = 30
 TEST_DICE = os.environ.get("SKYRACERS_TEST_DICE")
 PLANES_PER_PLAYER = 4
 
+
+def planes_per_player(num_players):
+    if num_players <= 4:
+        return 4
+    if num_players == 5:
+        return 3
+    if num_players == 6:
+        return 2
+    return 1
+
 ACHIEVEMENT_TITLES = {
     "double_capture": "一箭双雕",
     "revenge": "一雪前耻",
@@ -152,6 +162,7 @@ def new_game(player_infos):
         raise ValueError("需要 2～6 位玩家")
     config = board_config(count)
     players = []
+    plane_count = planes_per_player(len(player_infos))
     for seat, info in enumerate(player_infos):
         color = color_for(info.get("color")) or COLOR_OPTIONS[seat]
         players.append({
@@ -162,7 +173,7 @@ def new_game(player_infos):
             "hex": color["hex"],
             "color_name": color["name"],
             "is_bot": bool(info.get("is_bot")),
-            "planes": [{"zone": "airport", "pos": -1, "t": 0} for _ in range(PLANES_PER_PLAYER)],
+            "planes": [{"zone": "airport", "pos": -1, "t": 0} for _ in range(plane_count)],
             "captures": 0,
             "captures_by_seat": {},
             "captured_by_seat": {},
@@ -630,12 +641,12 @@ def apply_move(game, seat, plane_id, mode=None):
 
     if first_finish:
         _achievement(game, seat, "first_finish")
-    if _finished(player, inner) >= PLANES_PER_PLAYER:
+    if _finished(player, inner) >= len(player["planes"]):
         if seat not in game["ranking"]:
             game["ranking"].append(seat)
         if len(game["ranking"]) == 1 and not any(_finished(p, inner) for p in game["players"] if p["seat"] != seat):
             _achievement(game, seat, "clean_sweep")
-        remaining = [p for p in game["players"] if _finished(p, inner) < PLANES_PER_PLAYER]
+        remaining = [p for p in game["players"] if _finished(p, inner) < len(p["planes"])]
         if len(remaining) <= 1:
             _finish_game(game)
             return {
@@ -746,7 +757,7 @@ def end_turn(game, keep_log=False):
     next_turn = game["turn"]
     for _ in range(n_players):
         next_turn = (next_turn + 1) % n_players
-        if _finished(game["players"][next_turn], inner) < PLANES_PER_PLAYER:
+        if _finished(game["players"][next_turn], inner) < len(game["players"][next_turn]["planes"]):
             break
     game["turn"] = next_turn
     game["phase"] = "roll"
