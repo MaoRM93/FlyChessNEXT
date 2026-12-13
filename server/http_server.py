@@ -23,6 +23,7 @@ MAX_BODY = 1024 * 1024
 mimetypes.add_type("application/javascript; charset=utf-8", ".js")
 mimetypes.add_type("text/css; charset=utf-8", ".css")
 mimetypes.add_type("image/svg+xml", ".svg")
+mimetypes.add_type("image/webp", ".webp")
 
 _RATE_LOCK = threading.Lock()
 _RATE = {}
@@ -149,7 +150,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_api(self, path):
         if path == "/api/health":
-            return self._json(200, {"ok": True, "version": "101.0.0.112", "time": time.time()})
+            return self._json(200, {"ok": True, "version": "101.0.0.113", "time": time.time()})
         if path == "/api/stats":
             data = room_mod.MANAGER.public_stats()
             return self._json(200, {"ok": True, "stats": data})

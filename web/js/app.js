@@ -800,14 +800,22 @@
         ? [r.left + r.width / 2, r.top + r.height / 2]
         : [innerWidth / 2, innerHeight / 2];
     };
-    const [x, y] = point(event.seat);
-    const [tx, ty] = point(event.target);
+    let [x, y] = point(event.seat);
+    let [tx, ty] = point(event.target);
+    if (Math.hypot(tx - x, ty - y) < 20) {
+      x = innerWidth * 0.72;
+      y = innerHeight * 0.72;
+      tx = innerWidth * 0.28;
+      ty = innerHeight * 0.28;
+    }
     fx.play(event.prop, {
       from: { x, y },
       to: { x: tx, y: ty },
       scale: 1,
       rate: 1,
-    }).catch(() => {});
+    }).catch((err) => {
+      console.error("playProp failed:", err);
+    });
   }
 
   document.addEventListener("click", (event) => {
