@@ -282,6 +282,24 @@ class RoomManager:
             self._after_action(room)
             return room["game"]
 
+    def set_auto(self, token, code, enabled):
+        with LOCK:
+            room = self._get(code)
+            p = self._member(room, token)
+            if p is None:
+                raise RoomError(403, "不在此房间")
+            p["auto"] = bool(enabled)
+            p["last_seen"] = self._now()
+            room["last_active"] = self._now()
+            if p["auto"] and room["status"] == "playing" and room["game"]:
+                g = room["game"]
+                for _ in range(6):
+                    if g["phase"] == "over" or g["turn"] != p["seat"]:
+                        break
+                    g["bot_act_at"] = 0
+                    self._auto_tick(room)
+            return self._serialize_room(room, token)
+
     def dev_setup(self, token, code, preset):
         with LOCK:
             room = self._get(code)
@@ -544,6 +562,24 @@ class RoomManager:
             self._after_action(room)
             return room["game"]
 
+    def set_auto(self, token, code, enabled):
+        with LOCK:
+            room = self._get(code)
+            p = self._member(room, token)
+            if p is None:
+                raise RoomError(403, "不在此房间")
+            p["auto"] = bool(enabled)
+            p["last_seen"] = self._now()
+            room["last_active"] = self._now()
+            if p["auto"] and room["status"] == "playing" and room["game"]:
+                g = room["game"]
+                for _ in range(6):
+                    if g["phase"] == "over" or g["turn"] != p["seat"]:
+                        break
+                    g["bot_act_at"] = 0
+                    self._auto_tick(room)
+            return self._serialize_room(room, token)
+
     def move(self, token, code, plane, mode=None):
         with LOCK:
             room = self._get(code)
@@ -555,6 +591,24 @@ class RoomManager:
             self._touch_active(room, p)
             self._after_action(room)
             return room["game"]
+
+    def set_auto(self, token, code, enabled):
+        with LOCK:
+            room = self._get(code)
+            p = self._member(room, token)
+            if p is None:
+                raise RoomError(403, "不在此房间")
+            p["auto"] = bool(enabled)
+            p["last_seen"] = self._now()
+            room["last_active"] = self._now()
+            if p["auto"] and room["status"] == "playing" and room["game"]:
+                g = room["game"]
+                for _ in range(6):
+                    if g["phase"] == "over" or g["turn"] != p["seat"]:
+                        break
+                    g["bot_act_at"] = 0
+                    self._auto_tick(room)
+            return self._serialize_room(room, token)
 
     def chat(self, token, code, text, prop=None, target=None):
         with LOCK:
@@ -883,7 +937,7 @@ class RoomManager:
             auto = True
 
         if g["phase"] == "roll":
-            if auto and now >= g.get("bot_act_at", 0):
+            if auto:
                 try:
                     engine.roll(g, seat)
                 except ValueError:
@@ -903,7 +957,7 @@ class RoomManager:
                 if now >= g.get("auto_pass_at", 0):
                     engine.pass_after_empty_roll(g)
                 return
-            if auto and now >= g.get("bot_act_at", 0):
+            if auto:
                 move = engine.choose_auto_move(g)
                 if move is None:
                     engine.pass_after_empty_roll(g)

@@ -28,7 +28,7 @@ import os
 import secrets
 import time
 
-TURN_SECONDS = 30
+TURN_SECONDS = 20
 TEST_DICE = os.environ.get("SKYRACERS_TEST_DICE")
 PLANES_PER_PLAYER = 4
 

@@ -200,7 +200,11 @@ button { cursor: pointer; }
 .btn-sm { min-height: 36px; padding: 0 var(--space-4); font-size: 13px; }
 .btn-lg { min-height: 50px; padding: 0 var(--space-6); font-size: 15px; }
 .btn-block { width: 100%; }
+.turn-actions { display: flex; gap: 8px; align-items: stretch; }
+.turn-actions .btn-roll { flex: 1; min-width: 0; }
 .btn-roll { width: 100%; min-height: 46px; font-size: 15px; }
+.btn-auto { flex-shrink: 0; min-height: 46px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+.btn-auto.active { background: var(--error-container, #fde8e8); color: var(--on-error-container, #9b1c1c); font-weight: 700; }
 
 .icon-btn {
   width: 40px;

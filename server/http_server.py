@@ -150,7 +150,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_api(self, path):
         if path == "/api/health":
-            return self._json(200, {"ok": True, "version": "101.0.0.119", "time": time.time()})
+            return self._json(200, {"ok": True, "version": "101.0.0.120", "time": time.time()})
         if path == "/api/stats":
             data = room_mod.MANAGER.public_stats()
             return self._json(200, {"ok": True, "stats": data})
@@ -232,6 +232,9 @@ class Handler(BaseHTTPRequestHandler):
         if code and action == "move":
             room_mod.MANAGER.move(token, code, body.get("plane"), body.get("mode"))
             return self._json(200, {"ok": True})
+        if code and action == "auto":
+            room = room_mod.MANAGER.set_auto(token, code, body.get("auto"))
+            return self._json(200, {"ok": True, "room": room})
         if code and action == "chat":
             _rate_limit("chat:" + ip, 30)
             msg = room_mod.MANAGER.chat(token, code, body.get("text"), body.get("prop"), body.get("target"))

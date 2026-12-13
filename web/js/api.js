@@ -72,6 +72,11 @@
         method: "POST", body: { plane: plane }, token: token,
       });
     },
+    setAuto(code, token, auto) {
+      return this.request("/api/rooms/" + encodeURIComponent(code) + "/auto", {
+        method: "POST", body: { auto: !!auto }, token: token,
+      });
+    },
     chat(code, token, text, prop, target) {
       return this.request("/api/rooms/" + encodeURIComponent(code) + "/chat", {
         method: "POST", body: { text, prop, target }, token: token,

@@ -1058,6 +1058,14 @@
 
     const rollBtn = $("#btnRoll");
     const rollLbl = $("#btnRollLabel");
+    const autoBtn = $("#btnAuto");
+    if (autoBtn) {
+      const meRoom = room.you ? (room.players || []).find((x) => x.seat === room.you.seat) : null;
+      const isAuto = !!(meRoom && meRoom.auto);
+      autoBtn.hidden = S.devMode || !meRoom || game.phase === "over";
+      autoBtn.classList.toggle("active", isAuto);
+      autoBtn.textContent = isAuto ? "取消托管" : "机器人托管";
+    }
     const canRoll = myTurn && game.phase === "roll" && !S.actionBusy && !boardBusy();
     rollBtn.disabled = !canRoll;
     const diceStage = $("#diceStage");
@@ -1195,7 +1203,7 @@
     const sec = Math.ceil(remain / 1000);
     timer.textContent = String(sec);
     timer.classList.toggle("warn", sec <= 5);
-    if (bar) bar.style.width = Math.min(100, (remain / 30000) * 100) + "%";
+    if (bar) bar.style.width = Math.min(100, (remain / 20000) * 100) + "%";
 
     const nowMs = Date.now() + S.clockOffset;
     if (room.end_prompt) {
@@ -1598,8 +1606,26 @@
       } catch (err) { toast(err.message, "error"); }
     });
     $("#btnRoll").addEventListener("click", rollDice);
+    const autoBtnEl = $("#btnAuto");
+    if (autoBtnEl) {
+      autoBtnEl.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (!S.roomCode || !activeToken() || S.devMode) return;
+        const nextAuto = !autoBtnEl.classList.contains("active");
+        autoBtnEl.disabled = true;
+        try {
+          const data = await API.setAuto(S.roomCode, activeToken(), nextAuto);
+          if (data && data.room) renderRoom(data.room);
+          pollSoon(60);
+        } catch (err) {
+          toast(err.message || "托管切换失败", "error");
+        } finally {
+          autoBtnEl.disabled = false;
+        }
+      });
+    }
     $("#turnCard").addEventListener("click", (e) => {
-      if (e.target.closest("#btnRoll")) return;
+      if (e.target.closest("#btnRoll, #btnAuto")) return;
       if (!$("#btnRoll").disabled) rollDice();
     });
 
