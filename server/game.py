@@ -225,8 +225,8 @@ def _achievement(game, seat, key, role="attacker"):
 
 def _log(game, text, kind="info"):
     game["log"].append({"t": time.time(), "text": text, "kind": kind})
-    if len(game["log"]) > 180:
-        del game["log"][:-130]
+    if len(game["log"]) > 2000:
+        del game["log"][:-1800]
     game["event_seq"] += 1
     game["last_event"] = {"id": game["event_seq"], "type": kind, "text": text}
 

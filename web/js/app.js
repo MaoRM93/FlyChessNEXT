@@ -1157,9 +1157,11 @@
     S.lastLogVersion = game.version;
     const list = $("#logList");
     if (!list) return;
+    const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 32;
+    const prevTop = list.scrollTop;
     const logs = game.log || [];
     list.innerHTML = logs.map((item) => '<div class="log-item ' + esc(item.kind || "info") + '">' + esc(item.text) + "</div>").join("");
-    list.scrollTop = list.scrollHeight;
+    list.scrollTop = atBottom ? list.scrollHeight : prevTop;
   }
 
   function handleGameEvent(game) {
@@ -1303,6 +1305,8 @@
     const sig = (isGame ? "g" : "w") + chat.length + ":" + (chat.length ? chat[chat.length - 1].id : 0);
     if (S.lastChatSig === sig) return;
     S.lastChatSig = sig;
+    const atBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 32;
+    const prevTop = container.scrollTop;
     container.innerHTML = "";
     chat.forEach((m) => {
       if (m.prop) return;
@@ -1318,7 +1322,7 @@
       }
       container.appendChild(line);
     });
-    container.scrollTop = container.scrollHeight;
+    container.scrollTop = atBottom ? container.scrollHeight : prevTop;
     if (isGame) {
       const maxId = chat.length ? chat[chat.length - 1].id : 0;
       if (!S.chatInitialized) {

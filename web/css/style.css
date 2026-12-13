@@ -864,7 +864,7 @@ body.dev-active #boardCanvas {
 }
 .pc-stat-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 5px;
   min-height: 17px;
   font-size: 10.5px;
@@ -873,6 +873,7 @@ body.dev-active #boardCanvas {
 .pc-stat-lbl {
   flex-shrink: 0;
   font-weight: 600;
+  line-height: 17px;
 }
 .pc-stat-vals {
   display: flex;
@@ -1025,13 +1026,13 @@ body.dev-active #boardCanvas {
   flex-direction: column;
   gap: 6px;
 }
-.log-item { font-size: 12px; color: var(--on-surface-variant); line-height: 1.4; }
+.log-item { flex-shrink: 0; font-size: 12px; color: var(--on-surface-variant); line-height: 1.4; }
 .log-item.roll { color: var(--on-surface); font-weight: 600; }
 .log-item.capture { color: var(--error); font-weight: 600; }
 .log-item.fly, .log-item.jump, .log-item.finish, .log-item.win { color: var(--secondary); font-weight: 600; }
 .log-item.warn { color: var(--error); }
 
-.chat-line { font-size: 12px; line-height: 1.4; color: var(--on-surface-variant); }
+.chat-line { flex-shrink: 0; font-size: 12px; line-height: 1.4; color: var(--on-surface-variant); }
 .chat-line strong { color: var(--on-surface); margin-right: 6px; }
 .chat-line.system { color: var(--secondary); font-size: 11px; }
 
@@ -1349,6 +1350,7 @@ body.dev-active #boardCanvas {
     font-size: 12px;
     min-height: 20px;
   }
+  .pc-stat-lbl { line-height: 20px; }
   .pc-color-chip {
     height: 20px;
     padding: 0 6px 0 4px;

@@ -112,8 +112,8 @@ class RoomManager:
             "system": True,
         })
         room["chat_seq"] += 1
-        if len(room["chat"]) > 80:
-            del room["chat"][:-60]
+        if len(room["chat"]) > 2000:
+            del room["chat"][:-1800]
 
     # ---------------------------------------------------------------- lifecycle
     def create(self, name, avatar=None, room_name=None, max_players=4, color=None):
@@ -585,8 +585,8 @@ class RoomManager:
             if prop is not None:
                 msg.update(prop=prop, target=target)
             room["chat"].append(msg)
-            if len(room["chat"]) > 80:
-                del room["chat"][:-60]
+            if len(room["chat"]) > 2000:
+                del room["chat"][:-1800]
             room["last_active"] = now
             return msg
 
