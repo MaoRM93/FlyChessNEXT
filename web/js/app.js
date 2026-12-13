@@ -770,7 +770,7 @@
   function ensurePropFx() {
     if (propFx) return propFx;
     const canvas = $("#propEffectsCanvas");
-    if (canvas && window.MahjongEffects && window.MAHJONG_EFFECTS_MANIFEST) {
+    if (canvas && window.MahjongEffects) {
       propFx = new window.MahjongEffects(canvas);
     }
     return propFx;

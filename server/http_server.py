@@ -150,7 +150,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _get_api(self, path):
         if path == "/api/health":
-            return self._json(200, {"ok": True, "version": "101.0.0.114", "time": time.time()})
+            return self._json(200, {"ok": True, "version": "101.0.0.115", "time": time.time()})
         if path == "/api/stats":
             data = room_mod.MANAGER.public_stats()
             return self._json(200, {"ok": True, "stats": data})
