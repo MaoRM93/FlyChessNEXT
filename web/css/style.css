@@ -1539,13 +1539,13 @@ body.dev-active #boardCanvas {
   cursor: pointer;
 }
 [data-prop-seat] { border: 0; cursor: pointer; padding: 0; }
-.prop-sprite {
+.prop-effects-canvas {
   position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 149;
-  translate: -50% -50%;
   pointer-events: none;
-  font-size: clamp(36px, 8vw, 66px);
-  line-height: 1;
 }
 
 .milestone-banner img {

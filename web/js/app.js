@@ -756,13 +756,25 @@
   }
 
   const props = {
-    tomato: ["🍅", "扔番茄", "💥"],
-    tea: ["🍵", "倒茶", "💦"],
-    chicken: ["🐔", "扔鸡", "🪶"],
-    flower: ["🌹", "送花", "🌸"],
+    chicken: ["🐔", "扔鸡"],
+    brick: ["🧱", "扔砖头"],
+    water: ["💧", "泼水"],
+    tea: ["🍵", "倒茶"],
+    tomato: ["🍅", "扔番茄"],
+    flower: ["🌹", "送花"],
   };
   let propRoom = null;
   let lastPropId = 0;
+  let propFx = null;
+
+  function ensurePropFx() {
+    if (propFx) return propFx;
+    const canvas = $("#propEffectsCanvas");
+    if (canvas && window.MahjongEffects && window.MAHJONG_EFFECTS_MANIFEST) {
+      propFx = new window.MahjongEffects(canvas);
+    }
+    return propFx;
+  }
 
   function renderProps(room) {
     const events = room.chat || [];
@@ -779,6 +791,8 @@
   }
 
   function playProp(event) {
+    const fx = ensurePropFx();
+    if (!fx || !props[event.prop]) return;
     const panel = document.body.classList.contains("in-game") ? "#gameRoom" : "#waitingRoom";
     const point = (seat) => {
       const r = (panel === "#gameRoom" ? S.board?.airportRect(seat) : null) || document.querySelector(panel + ' [data-prop-seat="' + seat + '"]')?.getBoundingClientRect();
@@ -788,26 +802,12 @@
     };
     const [x, y] = point(event.seat);
     const [tx, ty] = point(event.target);
-    const [emoji, , impact] = props[event.prop];
-    const sprite = document.createElement("span");
-    sprite.className = "prop-sprite";
-    sprite.setAttribute("aria-hidden", "true");
-    sprite.textContent = emoji;
-    sprite.style.left = tx + "px";
-    sprite.style.top = ty + "px";
-    document.body.append(sprite);
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const dx = x - tx, dy = y - ty;
-    const flight = reduced ? [{opacity: 1}, {opacity: 1}] : [
-      {transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(-35deg) scale(.65)'},
-      {transform: 'translate(' + dx * .45 + 'px,' + (dy * .45 - 74) + 'px) rotate(28deg) scale(1.18)'},
-      {transform: 'translate(0,0) rotate(' + (event.prop === "tea" ? 125 : 0) + 'deg)'},
-    ];
-    sprite.animate(flight, {duration: reduced ? 150 : 650, easing: "ease-in-out"}).onfinish = () => {
-      sprite.textContent = impact;
-      sprite.animate([{opacity: 1, scale: 1}, {opacity: 0, scale: reduced ? 1 : 1.9}],
-        {duration: 550, easing: "ease-out"}).onfinish = () => sprite.remove();
-    };
+    fx.play(event.prop, {
+      from: { x, y },
+      to: { x: tx, y: ty },
+      scale: 1,
+      rate: 1,
+    }).catch(() => {});
   }
 
   document.addEventListener("click", (event) => {
@@ -822,7 +822,8 @@
 
   function openPropMenu(target, r) {
     const menu = $("#propMenu");
-    if (!S.room || !activeToken() || S.room.you?.seat === target) return;
+    const mySeat = S.devMode ? (S.room?.game ? S.room.game.turn : 0) : S.room?.you?.seat;
+    if (!S.room || !activeToken() || mySeat === target) return;
     const code = S.room.code;
     menu.replaceChildren();
     for (const [prop, [emoji, label]] of Object.entries(props)) {
@@ -1512,6 +1513,16 @@
         } else {
           Sound.play(sfx, 0, true);
         }
+        return;
+      }
+      const pBtn = e.target.closest("[data-dev-prop]");
+      if (pBtn) {
+        const prop = pBtn.dataset.devProp;
+        const fromSeat = S.room?.game ? S.room.game.turn : 0;
+        const players = S.room?.players || [];
+        const targetPlayer = players.find((p) => p.seat !== fromSeat && !p.left);
+        const toSeat = targetPlayer ? targetPlayer.seat : (fromSeat === 0 ? 1 : 0);
+        playProp({ seat: fromSeat, target: toSeat, prop });
       }
     });
     $("#devAchievement").addEventListener("change", (event) => {

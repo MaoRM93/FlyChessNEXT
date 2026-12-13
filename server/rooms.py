@@ -563,7 +563,7 @@ class RoomManager:
             if p is None:
                 raise RoomError(403, "不在此房间")
             if prop is not None:
-                if prop not in ("tomato", "tea", "chicken", "flower"):
+                if prop not in ("tomato", "tea", "chicken", "flower", "brick", "water"):
                     raise RoomError(400, "道具无效")
                 if type(target) is not int or target == p["seat"] or not any(
                     member["seat"] == target and not member.get("left") for member in room["players"]
